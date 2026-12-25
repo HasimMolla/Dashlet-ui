@@ -8,13 +8,13 @@ export default function Demo() {
       title="Card payments fail on phones"
       severity="critical"
       severityText="SEV 1"
-      impact="About 300 people an hour cannot pay."
+      impact="About 300 people an hour cannot pay. Bank transfers still work."
       duration="00:18"
       responders={["Sana Malik", "Ken Ito", "Bo Chen"]}
       updates={[
-        { time: "11:42", title: "Fix is being tested", status: "warn" },
-        { time: "11:31", title: "Cause found in the new checkout", status: "warn" },
-        { time: "11:24", title: "Alarm raised", status: "critical" },
+        { time: "11:42", title: "Ken Ito is testing a fix", status: "warn" },
+        { time: "11:31", title: "Cause found in checkout 8.4", status: "warn" },
+        { time: "11:24", title: "Alarm: 4 of 10 payments fail", status: "critical" },
       ]}
     />
   );
