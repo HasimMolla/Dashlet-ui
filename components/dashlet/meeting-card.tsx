@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { scale } from "@/lib/dashlet";
 import { Avatar } from "@/components/dashlet/avatar";
 import { Button } from "@/components/dashlet/button";
 import { Lamp } from "@/components/dashlet/lamp";
@@ -40,8 +39,10 @@ export interface MeetingCardProps extends React.ComponentProps<"section"> {
   onCancel: () => void;
 }
 
+/** Hour of the day, for a time that may lie before or after midnight. */
+const wrap = (hours: number) => (hours + 48) % 24;
 const clock = (hours: number) => {
-  const min = Math.round(((hours + 24) % 24) * 60);
+  const min = Math.round(wrap(hours) * 60);
   return [Math.floor(min / 60), min % 60].map(n => String(n).padStart(2, "0")).join(":");
 };
 const given = (name: string) => name.split(" ")[0];
@@ -61,18 +62,12 @@ export function MeetingCard({
   const name = React.useId();
   const [pick, setPick] = React.useState(slots[0].id);
   const slot = slots.find(s => s.id === (booked ?? pick))!;
-  const works = (p: MeetingPerson, s: MeetingSlot) =>
-    s.start + p.ahead >= p.from && s.start + p.ahead + length / 60 <= p.to;
-
-  // One clock for everyone, the reader's, from the first working hour to the last.
-  const low = Math.floor(
-    Math.min(...people.map(p => p.from - p.ahead), ...slots.map(s => s.start)),
-  );
-  const high = Math.ceil(
-    Math.max(...people.map(p => p.to - p.ahead), ...slots.map(s => s.start + length / 60)),
-  );
-  const along = scale(low, high, 0, 100);
-  const hours = Array.from({ length: high - low + 1 }, (_, i) => low + i).filter(h => h % 3 === 0);
+  const works = (p: MeetingPerson, s: MeetingSlot) => {
+    const there = wrap(s.start + p.ahead);
+    return there >= p.from && there + length / 60 <= p.to;
+  };
+  /** Share of the reader's day, from midnight to midnight. */
+  const part = (hours: number) => `${(hours / 24) * 100}%`;
   const columns = "grid items-center gap-x-4 @md:grid-cols-[9.5rem_minmax(0,1fr)_3.25rem]";
 
   return (
@@ -128,6 +123,7 @@ export function MeetingCard({
         <ul className="space-y-2.5">
           {people.map(p => {
             const ok = works(p, slot);
+            const days = Math.floor((slot.start + p.ahead) / 24);
             return (
               <li key={p.name} className={cn(columns, "grid-cols-[1fr_auto] gap-y-1.5")}>
                 <span className="flex min-w-0 items-center gap-2">
@@ -141,22 +137,20 @@ export function MeetingCard({
                   aria-hidden
                   className="bg-foreground/4 relative h-5 overflow-hidden rounded-sm @max-md:order-last @max-md:col-span-2"
                 >
-                  <span
-                    className="bg-foreground/10 absolute inset-y-0"
-                    style={{
-                      left: `${along(p.from - p.ahead)}%`,
-                      right: `${100 - along(p.to - p.ahead)}%`,
-                    }}
-                  />
+                  {/* Far away, a working day starts before the reader's midnight or ends after it. */}
+                  {[-24, 0, 24].map(shift => (
+                    <span
+                      key={shift}
+                      className="bg-foreground/10 absolute inset-y-0"
+                      style={{ left: part(p.from - p.ahead + shift), width: part(p.to - p.from) }}
+                    />
+                  ))}
                   <span
                     className={cn(
                       "absolute inset-y-0 rounded-xs transition-[left] duration-200 motion-reduce:transition-none",
                       ok ? "bg-primary" : "bg-warn",
                     )}
-                    style={{
-                      left: `${along(slot.start)}%`,
-                      width: `${along(low + length / 60)}%`,
-                    }}
+                    style={{ left: part(slot.start), width: part(length / 60) }}
                   />
                 </span>
                 <span className="font-figure flex items-center justify-end gap-1.5 text-xs">
@@ -166,23 +160,31 @@ export function MeetingCard({
                     </Lamp>
                   )}
                   <span className="font-medium">{clock(slot.start + p.ahead)}</span>
+                  {days !== 0 && (
+                    <span className="text-muted-foreground -ml-1 text-[11px]">
+                      {days > 0 ? "+1" : "−1"}
+                      <span className="sr-only"> day</span>
+                    </span>
+                  )}
                 </span>
               </li>
             );
           })}
         </ul>
-        <div aria-hidden className={cn(columns, "mt-2")}>
-          <span className="text-muted-foreground font-figure relative block h-4 text-[11px] @md:col-start-2">
-            {hours.map(h => (
+        <div aria-hidden className={cn(columns, "text-muted-foreground mt-2 text-[11px]")}>
+          <span className="@max-md:hidden">Your clock</span>
+          <span className="font-figure relative h-4">
+            {[0, 3, 6, 9, 12, 15, 18, 21, 24].map(h => (
               <span
                 key={h}
-                className="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-1/2"
-                style={{ left: `${along(h)}%` }}
+                className="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full"
+                style={{ left: part(h) }}
               >
-                {String(h % 24).padStart(2, "0")}
+                {String(h).padStart(2, "0")}
               </span>
             ))}
           </span>
+          <span className="text-right @max-md:hidden">Local</span>
         </div>
       </div>
 
@@ -193,7 +195,7 @@ export function MeetingCard({
               Booked. Invitations went to {people.length} people.
             </Lamp>
           ) : (
-            <span className="text-muted-foreground">Times are on your clock.</span>
+            <span className="text-muted-foreground">Everyone is free at these times.</span>
           )}
         </p>
         {booked ? (
