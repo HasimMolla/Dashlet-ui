@@ -4,12 +4,12 @@ export default function Demo() {
   return (
     <QuotaCard
       className="w-full max-w-md"
-      title="Your plan"
-      hint="Resets on 1 January"
+      title="Team plan"
+      hint="Starts again on 1 January"
       items={[
-        { label: "Members", used: 8, limit: 10 },
-        { label: "Projects", used: 24, limit: 100 },
-        { label: "Storage", used: 47, limit: 50, note: "GB" },
+        { label: "Members", used: 31, limit: 50 },
+        { label: "Requests", used: 846_200, limit: 1_000_000 },
+        { label: "Storage", used: 483, limit: 500, note: "GB" },
       ]}
     />
   );
