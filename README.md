@@ -1,89 +1,75 @@
-# 🚀 Nirmaan UI
+# Dashlet UI
 
-<!-- [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![npm version](https://img.shields.io/npm/v/nirmaan-ui.svg)](https://www.npmjs.com/package/nirmaan-ui)
-[![Build Status](https://img.shields.io/github/actions/workflow/status/nandanNM/nirmaan-ui/main.yml)](https://github.com/nandanNM/nirmaan-ui/actions)
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fnirmaanui.in)](https://nirmaan-ui.vercel.app/) -->
+![Dashlet UI: the React library for dashboards](app/opengraph-image.png)
 
-_Build your crazy website with Nirmaan UI_
+React components and finished screens for the software companies run on: SaaS dashboards, admin panels, CRM, ERP, and products with AI agents in them.
 
-Nirmaan UI is a sleek and modern _React UI component library_ built using _Tailwind CSS_. Designed with minimalism and developer experience in mind, it provides a wide variety of responsive, accessible, and customizable components to accelerate your frontend development.
+[Website](https://dashlet.hasimmolla.in) · [Components](https://dashlet.hasimmolla.in/components) · [Industries](https://dashlet.hasimmolla.in/industries) · [Playground](https://dashlet.hasimmolla.in/playground) · [Docs](https://dashlet.hasimmolla.in/docs)
 
-🔗 [Live Documentation](https://nirmaan-ui.vercel.app)  
-📦 [GitHub Repository](https://github.com/HasimMolla/Nirmaan-ui)
+## What you get
 
----
+- **More than 130 components**: cards, charts, tables, controls, admin pages, and the frame around them. Charts are plain SVG, with no chart library behind them.
+- **Parts for AI products**: an agent run, step by step, an approval card, a composer, a trace chart, and answers with a chart in place of a paragraph.
+- **20 finished screens** for industries from SaaS and banking to hospitals, warehouses and factories.
+- **A playground** to design a whole dashboard, from the sidebar to the last card, and copy the page as code.
+- **One theme**: 7 colours, 8 fonts, 4 corners, 11 card styles, light and dark.
 
-## 🌟 Features
+## Install
 
-- ✨ _Beautiful & Modern UI_ — Clean and intuitive design system
-- ⚡ _Built with Tailwind CSS_ — Utility-first styling out of the box
-- 🧱 _Rich Component Library_ — Buttons, modals, inputs, loaders, and more
-- ♿ _Accessibility First_ — Components follow a11y best practices
-- 🛠 _Easy Customization_ — Style and extend components with ease
-- 📦 _Ready for Production_ — Use in React projects instantly
-
----
-
-## 📦 Installation
-
-<!-- Install the package using your favorite package manager:
+You need React 19 and Tailwind CSS 4. Dashlet UI is not a package: a command copies the source into your project, and from then on it is yours to change.
 
 ```bash
-npm install nirmaan-ui
-# or
-yarn add nirmaan-ui
-# or
-pnpm add nirmaan-ui
+npx shadcn@latest init
+npx shadcn@latest add https://dashlet.hasimmolla.in/r/theme.json
+npx shadcn@latest add https://dashlet.hasimmolla.in/r/area-chart.json
+```
 
----
+Swap `area-chart` for the name of any component or screen, for example `metric-rail`, `data-table` or `saas`.
 
-## ✨ Add Components
+## Build with an AI agent
 
-Now summon the mighty **nirmaan Button** 🪄
+Connect the MCP server and your agent can look up every component, its props and a working example, and put whole dashboards together.
 
-pnpm dlx shadcn@latest add https://nirmaan-ui.vercel.app/c/nirmaan_button.json
-``` -->
+```bash
+claude mcp add --transport http dashlet https://dashlet.hasimmolla.in/mcp
+```
 
-You can add more from the [Components](https://nirmaan-ui.vercel.app/docs/components/button) section on our website!
+The [guide](https://dashlet.hasimmolla.in/docs/mcp) has the same step for Codex, Cursor and VS Code.
 
----
+The skill teaches an agent how to choose the right part and how a good dashboard is laid out. It works without a connection.
 
-## 🧩 Available Components
+```bash
+npx skills add HasimMolla/Nirmaan-ui
+```
 
-- Button
-- Input
-- GitHub Button
-- Carousel
-- Modal
-- Alert
-- Accordion
-- Card
-- Destination Card
-- Avatar
-- Badge
-- Loader
+## Work on the library
 
-### 🧱 Blocks
+You need Node 24 and pnpm.
 
-- Footer
-- Hero
+```bash
+pnpm install
+pnpm dev
+```
 
-> All components are beautifully styled and built with Tailwind CSS and Shadcn UI.
+| Folder                  | What it holds                                                 |
+| ----------------------- | ------------------------------------------------------------- |
+| `components/dashlet`    | The components. This is what people install                   |
+| `components/dashboards` | The finished screens                                          |
+| `components/demos`      | One live example per component                                |
+| `components/site`       | Things only the website uses, the playground included         |
+| `config`                | Name and address of the site, and the list of all components  |
+| `lib/registry.ts`       | Makes the install files and the documentation from the source |
+| `lib/mcp.ts`            | The tools of the MCP server                                   |
+| `skills/dashlet`        | The skill for coding agents                                   |
 
----
+The address of the site is in `config/site.ts`. Set `SITE_URL` to change it for one build, such as a preview.
 
-## 🌐 Links
+To add a component, see [contributing.md](contributing.md).
 
-- 🔗 Docs: [https://nirmaan-ui.vercel.app/docs](https://nirmaan-ui.vercel.app/docs)
-- 💻 GitHub: [https://github.com/HasimMolla/Nirmaan-ui](https://github.com/HasimMolla/Nirmaan-ui)
+## From Nirmaan UI
 
----
+Dashlet UI is the next version of Nirmaan UI. Old links and install addresses still lead to the matching component.
 
-## 🌟 Star the Repo
+## Licence
 
-If you find nirmaan UI useful, don't forget to ⭐ [Star us on GitHub](https://github.com/HasimMolla/Nirmaan-ui)!
-
----
-
-
+[MIT](license.md)
