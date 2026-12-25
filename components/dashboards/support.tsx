@@ -21,7 +21,6 @@ import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashbo
 import { Delta } from "@/components/dashlet/delta";
 import { EmptyState } from "@/components/dashlet/empty-state";
 import { Input } from "@/components/dashlet/input";
-import { Iso } from "@/components/dashlet/iso";
 import { Lamp } from "@/components/dashlet/lamp";
 import { Panel } from "@/components/dashlet/panel";
 import { PersonCard } from "@/components/dashlet/person-card";
@@ -68,27 +67,17 @@ const past = [
   { time: "19 Jan", title: "Which bulb fits?" },
 ];
 
-/** The courier's proof: a parcel in front of the wrong door. */
-const photo = (
-  <span className="grid items-center gap-x-4 @md:grid-cols-[1fr_auto]">
-    The courier sent this photo. Lena&apos;s door is green, so please try number 14.
-    <Iso
-      role="img"
-      aria-label="A parcel in front of a blue door"
-      className="bg-background my-1 w-36 rounded-lg"
-      boxes={[
-        { at: [0, 0.6, -0.2], size: [6, 2, 0.2], color: "var(--input)" },
-        { at: [0, 0], size: [6, 0.6, 3.2], left: <path d="M2 .6h2v2.6h-2z" fill="var(--blue)" /> },
-        { at: [3.2, 1.2], size: [1.3, 1, 0.8], color: "var(--orange)" },
-      ]}
-    />
-  </span>
-);
 const story: Message[] = [
   { from: "Lena Fox", time: "Thu 16:20", text: "It says delivered, but my lamp is not here." },
   { from: ME, time: "Thu 16:34", text: "Sorry, Lena! Did a neighbour take it in?", mine: true },
   { from: "Lena Fox", time: "Thu 17:05", text: "I asked on both sides. Nobody has it." },
-  { from: "Theo Lind", time: "09:10", text: photo, mine: true, internal: true },
+  {
+    from: "Theo Lind",
+    time: "09:10",
+    text: "The courier's photo shows a blue door. Lena's is green, so please ask at number 14.",
+    mine: true,
+    internal: true,
+  },
 ];
 const start = queue.map(([who, place, subject, owner, due], i) => {
   const [item, price, stage, orders, text] = asked[i];
