@@ -6,6 +6,7 @@ import {
   CreditCardIcon,
   FileIcon,
   GridDashboardCircleIcon,
+  LayerThreeIcon,
   QuestionMarkCircleIcon,
   Settings01Icon,
   SunIcon,
@@ -20,7 +21,6 @@ import { BreakdownCard } from "@/components/dashlet/breakdown-card";
 import { Button } from "@/components/dashlet/button";
 import { CohortTable } from "@/components/dashlet/cohort-table";
 import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
-import { Mascot } from "@/components/dashlet/mascot";
 import { MetricRail } from "@/components/dashlet/metric-rail";
 import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
@@ -132,7 +132,10 @@ export default function Saas(props: DashboardProps) {
       mainClassName="@5xl:p-8"
       brand={
         <>
-          <Mascot still className="w-6" /> Sprout
+          <span className="bg-primary text-primary-foreground grid size-6 shrink-0 place-items-center rounded-sm">
+            <PikaIcon icon={LayerThreeIcon} size={14} aria-hidden />
+          </span>
+          Sprout
         </>
       }
       nav={[
