@@ -4,6 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/dashlet/avatar";
 import { Button } from "@/components/dashlet/button";
+import { Checkbox } from "@/components/dashlet/checkbox";
 import { fieldStyles } from "@/components/dashlet/input";
 
 export interface Question {
@@ -33,6 +34,9 @@ export interface QuestionCardProps extends React.ComponentProps<"form"> {
   onUndo?: () => void;
 }
 
+const row =
+  "ring-border hover:bg-muted/60 has-checked:bg-soft has-checked:ring-primary/50 has-focus-visible:outline-ring flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 ring-1 transition-colors ring-inset has-focus-visible:outline-2 [&_input]:outline-none";
+
 /** What an agent needs to know before it can go on: one question at a time, then a summary to check and send. */
 export function QuestionCard({
   agent,
@@ -61,10 +65,13 @@ export function QuestionCard({
   const go = (to: number, fix = false) => {
     setAt(to);
     setFixing(fix);
-    // The new step is on the page after this render. Its first field gets the focus.
+    // The new step is on the page after this render. The summary has no field, so its button gets the focus.
     requestAnimationFrame(() => {
-      const box = form.current?.querySelector(`[data-step="${to}"]`);
-      box?.querySelector<HTMLElement>("input:checked, input, textarea")?.focus();
+      const box = `[data-step="${to}"]`;
+      [`${box} :checked`, `${box} :is(input, textarea)`, "[type=submit]"]
+        .map(s => form.current?.querySelector<HTMLElement>(s))
+        .find(Boolean)
+        ?.focus();
     });
   };
   const next = () => go(fixing ? last : step + 1);
@@ -121,14 +128,17 @@ export function QuestionCard({
             />
           ))}
         </span>
-        <span className="text-muted-foreground font-figure text-xs" aria-live="polite">
+        <span
+          className="text-muted-foreground font-figure text-xs whitespace-nowrap"
+          aria-live="polite"
+        >
           {step === last ? "Summary" : `${step + 1} of ${last}`}
         </span>
       </header>
 
-      {/* Every step lies in the same place, so the card keeps the height of the tallest one. */}
+      {/* Every step lies in the same place, so the card keeps the height of the tallest one until it is sent. */}
       <div className="bg-card shadow-raised grid rounded-lg">
-        {questions.map((q, i) => (
+        {(sent ? [] : questions).map((q, i) => (
           <fieldset key={q.id} data-step={i} inert={i !== step} className={layer(i === step)}>
             <legend className="float-left w-full text-[15px] leading-snug font-medium text-pretty">
               {q.text}
@@ -137,24 +147,32 @@ export function QuestionCard({
               <p className="text-muted-foreground clear-both pt-1 text-xs text-pretty">{q.hint}</p>
             )}
             <div className="clear-both space-y-1.5 pt-3.5">
-              {q.options?.map(o => (
-                <label
-                  key={o.label}
-                  className="ring-border hover:bg-muted/60 has-checked:bg-soft has-checked:ring-primary/50 has-focus-visible:outline-ring flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 ring-1 transition-colors ring-inset has-focus-visible:outline-2"
-                >
-                  <input
-                    type={q.several ? "checkbox" : "radio"}
-                    name={`${name}${q.id}`}
-                    checked={picks[q.id]?.includes(o.label) ?? false}
-                    onChange={e => pick(q, o.label, e.target.checked)}
-                    className="accent-primary size-4 shrink-0 cursor-pointer outline-none"
-                  />
+              {q.options?.map(o => {
+                const choice = {
+                  name: `${name}${q.id}`,
+                  checked: picks[q.id]?.includes(o.label) ?? false,
+                  onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+                    pick(q, o.label, e.target.checked),
+                };
+                const text = (
                   <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3">
                     <span className="font-medium">{o.label}</span>
                     {o.note && <span className="text-muted-foreground text-xs">{o.note}</span>}
                   </span>
-                </label>
-              ))}
+                );
+                return q.several ? (
+                  <Checkbox key={o.label} label={text} className={row} {...choice} />
+                ) : (
+                  <label key={o.label} className={row}>
+                    <input
+                      type="radio"
+                      className="border-input bg-card checked:border-primary checked:bg-primary-foreground size-4 shrink-0 cursor-[inherit] appearance-none rounded-full border outline-none checked:border-5"
+                      {...choice}
+                    />
+                    {text}
+                  </label>
+                );
+              })}
               {(q.other || !q.options) &&
                 (q.options ? (
                   <input

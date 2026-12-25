@@ -13,8 +13,8 @@ export default function Demo() {
         {
           id: "shade",
           label: "Shade",
-          text: "The 30 cm glass shade is sold out. What shall I order for January?",
-          hint: "You sell 9 of them a week, and 12 are left.",
+          text: "The factory has no 30 cm glass shades. What shall I order?",
+          hint: "You sell 9 a week and have 12 left, so they last until 3 January.",
           options: [
             { label: "The 28 cm shade", note: "same price, here on 4 January" },
             { label: "The 30 cm shade in opal", note: "$1.10 more, here on 29 December" },
