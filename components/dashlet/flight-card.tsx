@@ -70,9 +70,9 @@ export function FlightCard({ date, legs, home, className, ...props }: FlightCard
         <p className="text-muted-foreground text-xs font-medium">{stop.code}</p>
         <p className="font-display mt-0.5 text-xl leading-tight font-medium tracking-tight tabular-nums">
           {show(stop, late).slice(11, 16)}
-          {days > 0 && (
+          {days !== 0 && (
             <sup className="text-muted-foreground ml-0.5 text-[11px] tracking-normal">
-              +{days}
+              {days > 0 ? `+${days}` : `−${-days}`}
               <span className="sr-only"> day</span>
             </sup>
           )}
@@ -116,9 +116,10 @@ export function FlightCard({ date, legs, home, className, ...props }: FlightCard
 
       <ol>
         {legs.map((leg, i) => {
-          const late = leg.delay ?? 0;
+          const late = Math.max(leg.delay ?? 0, 0);
           const done = clamp((leg.progress ?? 0) * 100, 0, 100);
           const before = legs[i - 1];
+          // Zero or less when the first flight lands after the second one has left.
           const wait =
             before && minutes(leg.from.time) + late - minutes(before.to.time) - (before.delay ?? 0);
           const facts = [
@@ -137,12 +138,16 @@ export function FlightCard({ date, legs, home, className, ...props }: FlightCard
               {before && (
                 <p className="flex items-center gap-2 px-3.5 py-2.5 text-xs">
                   <PikaIcon icon={ClockIcon} size={14} className="text-muted-foreground" />
-                  <span>
-                    <span className="font-medium">{span(wait)}</span> to change in {leg.from.city}
-                  </span>
+                  {wait > 0 ? (
+                    <span>
+                      <span className="font-medium">{span(wait)}</span> to change in {leg.from.city}
+                    </span>
+                  ) : (
+                    `Leaves ${leg.from.city} before you land`
+                  )}
                   {wait < 60 && (
-                    <Lamp status="warn" className="ml-auto text-xs">
-                      Short
+                    <Lamp status={wait > 0 ? "warn" : "critical"} className="ml-auto text-xs">
+                      {wait > 0 ? "Short" : "Missed"}
                     </Lamp>
                   )}
                 </p>
@@ -191,14 +196,19 @@ export function FlightCard({ date, legs, home, className, ...props }: FlightCard
                   </div>
                   {end(leg.to, late, true)}
                 </div>
-                <dl className="mt-3.5 grid grid-cols-[repeat(3,auto)_1fr] gap-x-6 border-t pt-3 text-xs">
-                  {facts.map((f, j) => (
-                    <div key={f.label} className={cn("min-w-0", j === 3 && "text-right")}>
-                      <dt className="text-muted-foreground">{f.label}</dt>
-                      <dd className="mt-0.5 truncate text-[13px] font-medium">{f.value}</dd>
-                    </div>
-                  ))}
-                </dl>
+                {facts.length > 0 && (
+                  <dl className="mt-3.5 flex gap-6 border-t pt-3 text-xs">
+                    {facts.map(f => (
+                      <div
+                        key={f.label}
+                        className={cn("min-w-0", f.label === "Arrives at" && "ml-auto text-right")}
+                      >
+                        <dt className="text-muted-foreground">{f.label}</dt>
+                        <dd className="mt-0.5 truncate text-[13px] font-medium">{f.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </div>
             </li>
           );
