@@ -1,24 +1,35 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { buttonStyles } from "@/components/dashlet/button";
+import { Mascot } from "@/components/dashlet/mascot";
+import { Section } from "@/components/site/frame";
+import SiteLayout from "./(site)/layout";
 
-import { Button } from "@/components/ui/button";
-import PageHeader from "@/components/page-header";
-
-export const metadata: Metadata = {
-  title: "404 | Nirmaan UI",
-};
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <div className="h-[80vh]  flex flex-col items-center justify-center gap-4">
-      <PageHeader title="404" className="mb-0 ">
-        The page you&apos;re looking for does not exist or is no longer here.
-      </PageHeader>
-      <div className="text-center">
-        <Button asChild className="rounded-full bg-[#4871FF]">
-          <Link href="/">Browse components</Link>
-        </Button>
-      </div>
-    </div>
+    <SiteLayout>
+      <Section
+        className="border-t-0"
+        innerClassName="bg-dots grid min-h-[70dvh] content-center justify-items-center px-4 py-24 text-center"
+      >
+        <Mascot className="w-20" />
+        <h1 className="font-display mt-8 text-4xl font-medium tracking-[-0.035em] sm:text-5xl">
+          This page is not here
+        </h1>
+        <p className="text-muted-foreground mt-4 max-w-[44ch] text-base text-pretty">
+          The address may be old, or have a typing mistake. These two find most things.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-2.5">
+          <Link href="/components" className={buttonStyles()}>
+            All components
+          </Link>
+          <Link href="/industries" className={buttonStyles({ variant: "secondary" })}>
+            Industry screens
+          </Link>
+        </div>
+      </Section>
+    </SiteLayout>
   );
 }
