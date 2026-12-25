@@ -1,0 +1,408 @@
+/** What the library contains, in reading order. Docs, search, navigation and the registry are built from it. */
+export const catalog = [
+  {
+    group: "Cards",
+    about: "Finished answers to common questions.",
+    items: [
+      "stat-card",
+      "metric-rail",
+      "compare-card",
+      "goal-card",
+      "breakdown-card",
+      "quota-card",
+      "person-card",
+      "receipt-card",
+      "bank-card",
+      "vitals-card",
+      "incident-card",
+      "route-card",
+      "insight-card",
+      "activity-feed",
+      "leaderboard",
+      "checklist",
+      "agenda",
+      "steps",
+    ],
+  },
+  {
+    group: "Charts",
+    about: "Plain SVG. Each one works with arrow keys and turns into a table.",
+    items: [
+      "area-chart",
+      "line-chart",
+      "bar-chart",
+      "block-chart",
+      "pixel-chart",
+      "dot-chart",
+      "day-dial",
+      "live-chart",
+      "candlestick-chart",
+      "waterfall-chart",
+      "donut-chart",
+      "segment-bar",
+      "bar-list",
+      "bullet-chart",
+      "funnel-chart",
+      "heatmap",
+      "calendar-heatmap",
+      "scatter-chart",
+      "radar-chart",
+      "treemap",
+      "sankey-chart",
+      "dot-map",
+      "timeline-chart",
+      "uptime-strip",
+      "rank-chart",
+      "chart",
+      "iso",
+    ],
+  },
+  {
+    group: "Tables",
+    about: "Rows to search, sort, compare and move.",
+    items: [
+      "data-table",
+      "statement-table",
+      "ledger",
+      "cohort-table",
+      "order-book",
+      "log-table",
+      "board",
+      "slot-grid",
+      "org-chart",
+      "departure-board",
+      "thread",
+    ],
+  },
+  {
+    group: "AI agents",
+    about:
+      "For products where software does the work and people stay in charge: ask, follow, approve, check.",
+    items: [
+      "agent-run",
+      "approval-card",
+      "composer",
+      "answer-card",
+      "trace-chart",
+      "agent-roster",
+      "change-card",
+      "question-card",
+      "model-picker",
+    ],
+  },
+  {
+    group: "Generated answers",
+    about: "Cards an assistant can fill in and send back in place of a paragraph.",
+    items: ["weather-card", "quote-card", "flight-card", "meeting-card", "choice-card"],
+  },
+  {
+    group: "Admin",
+    about: "The pages every product needs: people, access, plans, invoices and settings.",
+    items: [
+      "member-table",
+      "permission-table",
+      "key-list",
+      "integration-card",
+      "notification-list",
+      "plan-card",
+      "invoice-table",
+      "settings-list",
+      "sign-in-card",
+      "workspace-menu",
+    ],
+  },
+  {
+    group: "Controls",
+    about: "Buttons, fields, pickers and switches.",
+    items: [
+      "button",
+      "segmented",
+      "switch",
+      "checkbox",
+      "slider",
+      "knob",
+      "input",
+      "password-input",
+      "select",
+      "date-range",
+      "filter-bar",
+      "tabs",
+      "menu",
+      "popover",
+      "command-menu",
+      "textarea",
+      "number-field",
+      "multi-select",
+      "radio-cards",
+      "calendar",
+      "file-drop",
+    ],
+  },
+  {
+    group: "Feedback",
+    about: "What to show while people wait, and when something goes wrong.",
+    items: [
+      "alert",
+      "badge",
+      "loader",
+      "skeleton",
+      "empty-state",
+      "avatar",
+      "accordion",
+      "tooltip",
+      "modal",
+      "toast",
+      "progress",
+    ],
+  },
+  {
+    group: "Layout",
+    about: "The frame of a screen, ways to move through it, and the site around it.",
+    items: [
+      "dashboard-shell",
+      "page-bar",
+      "breadcrumbs",
+      "pagination",
+      "drawer",
+      "hero",
+      "footer",
+      "carousel",
+      "image-card",
+      "destination-card",
+      "flip-card",
+      "github-button",
+    ],
+  },
+  {
+    group: "Basics",
+    about: "The card everything sits in, and small parts that show one reading.",
+    items: [
+      "panel",
+      "delta",
+      "sparkline",
+      "lamp",
+      "gauge",
+      "tick-meter",
+      "tank",
+      "readout",
+      "ticker-tape",
+      "mascot",
+      "mascot-run",
+    ],
+  },
+] as const;
+
+export type ComponentName = (typeof catalog)[number]["items"][number];
+export const components: ComponentName[] = catalog.flatMap(g => g.items);
+
+/** Where a group starts on the page with all components. */
+export const anchorOf = (group: string) => group.toLowerCase().replaceAll(" ", "-");
+
+const names: Partial<Record<ComponentName, string>> = {
+  chart: "Chart base",
+  iso: "Isometric scene",
+  "file-drop": "File upload",
+  "github-button": "GitHub button",
+  "key-list": "API keys",
+  "mascot-run": "Running mascot",
+  "org-chart": "Org chart",
+};
+export const titleOf = (slug: string) =>
+  names[slug as ComponentName] ?? slug[0].toUpperCase() + slug.slice(1).replaceAll("-", " ");
+
+export const colors = ["blue", "violet", "teal", "green", "orange", "rose", "ink"] as const;
+export type Color = (typeof colors)[number];
+
+export const fonts = [
+  { id: "funnel", name: "Funnel" },
+  { id: "instrument", name: "Instrument Sans" },
+  { id: "onest", name: "Onest" },
+  { id: "figtree", name: "Figtree" },
+  { id: "geist", name: "Geist" },
+  { id: "bricolage", name: "Bricolage" },
+  { id: "editorial", name: "Instrument Serif" },
+  { id: "mono", name: "Geist Mono" },
+] as const;
+export type Font = (typeof fonts)[number]["id"];
+
+export const corners = [
+  { id: "square", name: "Square" },
+  { id: "small", name: "Small" },
+  { id: "soft", name: "Soft" },
+  { id: "round", name: "Round" },
+] as const;
+export type Corner = (typeof corners)[number]["id"];
+
+/** Card styles, with a word on what each one is good for. */
+export const looks = [
+  { id: "line", name: "Line", about: "A thin outline. Goes with everything." },
+  { id: "tray", name: "Tray", about: "A white sheet in a grey tray, for busy screens." },
+  { id: "tint", name: "Tint", about: "A soft fill with round corners, calm and friendly." },
+  { id: "bare", name: "Bare", about: "One rule on top and nothing else, like a newspaper." },
+  { id: "dashed", name: "Dashed", about: "Dashed lines and crosses, like a technical drawing." },
+  { id: "dotted", name: "Dotted", about: "A dotted outline, light and abstract." },
+  { id: "corner", name: "Corner", about: "Only the four corners, like a camera finder." },
+  { id: "ticket", name: "Ticket", about: "A tear-off line with two notches." },
+  { id: "folder", name: "Folder", about: "The title sits on a tab." },
+  { id: "paper", name: "Paper", about: "A sheet with a double rule, for statements." },
+  { id: "cell", name: "Cell", about: "Square cells that share their lines, for dense screens." },
+] as const;
+export type Look = (typeof looks)[number]["id"];
+
+export const areas = ["Money", "Selling", "People", "Operations", "Technology"] as const;
+
+export const dashboards = [
+  {
+    slug: "banking",
+    title: "Banking",
+    area: "Money",
+    color: "blue",
+    about: "Cards, payments, spending and savings goals for a personal bank.",
+  },
+  {
+    slug: "trading",
+    title: "Trading",
+    area: "Money",
+    color: "blue",
+    dark: true,
+    about: "Live price, order book, order ticket and holdings for an exchange.",
+  },
+  {
+    slug: "accounting",
+    title: "Accounting",
+    area: "Money",
+    color: "ink",
+    about: "Profit and loss, cash, approvals and unpaid invoices for a finance team.",
+  },
+  {
+    slug: "saas",
+    title: "SaaS",
+    area: "Money",
+    color: "blue",
+    about: "Recurring income, churn, plans and cohorts for a subscription business.",
+  },
+  {
+    slug: "retail",
+    title: "Retail",
+    area: "Selling",
+    color: "orange",
+    about: "Orders, stock, best sellers and receipts for a shop.",
+  },
+  {
+    slug: "marketing",
+    title: "Marketing",
+    area: "Selling",
+    color: "rose",
+    about: "Spend, return and calendar for every campaign.",
+  },
+  {
+    slug: "sales",
+    title: "Sales",
+    area: "Selling",
+    color: "green",
+    about: "Open deals, team targets and what is likely to close.",
+  },
+  {
+    slug: "media",
+    title: "Media",
+    area: "Selling",
+    color: "ink",
+    about: "Readers, stories, sources and countries for a newsroom.",
+  },
+  {
+    slug: "healthcare",
+    title: "Healthcare",
+    area: "People",
+    color: "teal",
+    about: "Patient monitors, beds, theatres and waiting times for a ward.",
+  },
+  {
+    slug: "education",
+    title: "Education",
+    area: "People",
+    color: "violet",
+    about: "Lessons, attendance, marks and who needs help for a school.",
+  },
+  {
+    slug: "hotel",
+    title: "Hotels",
+    area: "People",
+    color: "ink",
+    about: "Rooms, arrivals, rates and housekeeping for a front desk.",
+  },
+  {
+    slug: "people",
+    title: "HR",
+    area: "People",
+    color: "rose",
+    about: "Teams, hiring, time off and pay for a people team.",
+  },
+  {
+    slug: "logistics",
+    title: "Logistics",
+    area: "Operations",
+    color: "orange",
+    about: "Flights on a map, departures, fuel and repairs for a cargo fleet.",
+  },
+  {
+    slug: "manufacturing",
+    title: "Manufacturing",
+    area: "Operations",
+    color: "blue",
+    about: "Machine states, output per hour and stoppages for a production line.",
+  },
+  {
+    slug: "energy",
+    title: "Energy",
+    area: "Operations",
+    color: "green",
+    about: "Solar, wind, batteries and price per hour for a site.",
+  },
+  {
+    slug: "real-estate",
+    title: "Real estate",
+    area: "Operations",
+    color: "teal",
+    about: "Homes, rent, viewings and repairs for a property manager.",
+  },
+  {
+    slug: "support",
+    title: "Support",
+    area: "Technology",
+    color: "violet",
+    about: "Open tickets, reply times and happy customers for a help desk.",
+  },
+  {
+    slug: "cloud",
+    title: "Cloud",
+    area: "Technology",
+    color: "green",
+    dark: true,
+    about: "Load, uptime, incidents, releases and logs for a platform team.",
+  },
+  {
+    slug: "ai",
+    title: "AI",
+    area: "Technology",
+    color: "violet",
+    dark: true,
+    about: "Tokens, cost, speed and test scores for language models.",
+  },
+  {
+    slug: "projects",
+    title: "Projects",
+    area: "Technology",
+    color: "blue",
+    about: "Plan, tasks, workload and today's calendar for a team.",
+  },
+] as const satisfies readonly {
+  slug: string;
+  title: string;
+  area: (typeof areas)[number];
+  color: Color;
+  /** Designed for a dark room. */
+  dark?: boolean;
+  about: string;
+}[];
+
+export type Dashboard = (typeof dashboards)[number];
