@@ -104,12 +104,12 @@ export const tools: Record<string, Tool> = {
     required: ["names"],
     run({ names }) {
       const wanted = list(names).slice(0, 5);
+      if (!wanted.length)
+        throw new Hint('Say which parts to read, such as {"names": ["stat-card"]}.');
       const found = wanted.flatMap(n => parts.find(p => p.name === n) ?? []);
       const missing = wanted.filter(n => !found.some(p => p.name === n));
       if (!found.length)
-        throw new Hint(
-          `No part is called ${missing.join(", ") || "that"}. list_parts has the names.`,
-        );
+        throw new Hint(`No part is called ${missing.join(", ")}. list_parts has the names.`);
       return [
         `Install, in the folder of the project:\n${add(found.map(p => p.name))}`,
         ...found.map(

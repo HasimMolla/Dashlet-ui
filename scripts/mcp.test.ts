@@ -102,6 +102,7 @@ test("the tools answer with things that exist", async () => {
   const hit = await use("list_parts", { search: "where do customers leave the funnel" });
   assert.match(hit.text.split("\n")[0], /funnel-chart/);
   assert.ok((await use("list_parts", { search: "zzz" })).wrong);
+  assert.match((await use("get_part", { name: "stat-card" })).text, /"names"/);
   const part = await use("get_part", { names: ["stat-card", "nope"] });
   assert.match(part.text, /r\/stat-card\.json/);
   assert.match(part.text, /import \{ StatCard \}/);
