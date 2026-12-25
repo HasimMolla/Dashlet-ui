@@ -41,7 +41,10 @@ function Uses() {
       className="mt-2 inline-block transition-[width] duration-500 ease-[cubic-bezier(.3,1.2,.4,1)] motion-reduce:transition-none sm:mt-3"
       style={{ width }}
     >
-      <span ref={words} className="bg-primary/6 grid justify-items-center overflow-hidden">
+      <span
+        ref={words}
+        className="bg-primary/6 grid grid-cols-[minmax(0,1fr)] justify-items-center overflow-hidden"
+      >
         {uses.map((use, i) => (
           <span
             key={use}
