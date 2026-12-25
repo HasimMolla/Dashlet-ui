@@ -1,3 +1,5 @@
+import { PikaIcon } from "@pikaicons/react";
+import { CheckTickCircleSolidIcon, MultipleCrossCancelCircleSolidIcon } from "@pikaicons/core-free";
 import { cn } from "@/lib/utils";
 
 export interface StepsProps extends React.ComponentProps<"ol"> {
@@ -8,30 +10,50 @@ export interface StepsProps extends React.ComponentProps<"ol"> {
   failed?: boolean;
 }
 
-/** Where something is in a fixed sequence: an order, a deploy, an application. */
+/** Where something is in a fixed sequence: an order, a release, an application. */
 export function Steps({ steps, current, failed, className, ...props }: StepsProps) {
   return (
-    <ol className={cn("grid auto-cols-fr grid-flow-col gap-1.5 text-xs", className)} {...props}>
+    <ol className={cn("flex text-xs", className)} {...props}>
       {steps.map((s, i) => {
         const done = i < current;
         const here = i === current;
+        const broken = here && failed;
         return (
-          <li key={s.label} aria-current={here ? "step" : undefined} className="min-w-0">
-            <div
-              className={cn(
-                "h-2 rounded-xs",
-                done
-                  ? "bg-chart-1"
-                  : here
-                    ? failed
-                      ? "bg-critical"
-                      : "bg-[repeating-linear-gradient(90deg,var(--chart-1)_0_2px,var(--input)_2px_5px)]"
-                    : "bg-input",
+          <li
+            key={s.label}
+            aria-current={here ? "step" : undefined}
+            className="min-w-0 flex-1 last:flex-none"
+          >
+            <div className="flex items-center">
+              {done || broken ? (
+                <PikaIcon
+                  icon={broken ? MultipleCrossCancelCircleSolidIcon : CheckTickCircleSolidIcon}
+                  size={24}
+                  className={cn("-m-0.5 shrink-0", broken ? "text-critical-text" : "text-primary")}
+                  aria-hidden
+                />
+              ) : (
+                <span
+                  className={cn(
+                    "grid size-5 shrink-0 place-items-center rounded-full border-[1.5px]",
+                    here ? "border-primary" : "border-input",
+                  )}
+                >
+                  {here && <span className="bg-primary size-2 rounded-full" />}
+                </span>
               )}
-            />
+              {i < steps.length - 1 && (
+                <span
+                  className={cn(
+                    "mx-2 h-0.5 flex-1 rounded-full transition-colors duration-200",
+                    done ? "bg-primary" : "bg-input",
+                  )}
+                />
+              )}
+            </div>
             <div
               className={cn(
-                "mt-1.5 truncate",
+                "mt-2 truncate pr-2",
                 here ? "font-medium" : !done && "text-muted-foreground",
               )}
             >
@@ -41,7 +63,9 @@ export function Steps({ steps, current, failed, className, ...props }: StepsProp
               {s.label}
             </div>
             {s.note && (
-              <div className="font-figure text-muted-foreground truncate text-[10px]">{s.note}</div>
+              <div className="font-figure text-muted-foreground truncate pr-2 text-[11px]">
+                {s.note}
+              </div>
             )}
           </li>
         );
