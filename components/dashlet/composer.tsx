@@ -145,7 +145,7 @@ export function Composer({
             e.preventDefault();
             e.currentTarget.form?.requestSubmit();
           }}
-          className="placeholder:text-muted-foreground block field-sizing-content max-h-52 min-h-14 w-full resize-none bg-transparent px-1.5 py-1.5 text-sm leading-relaxed outline-none"
+          className="placeholder:text-muted-foreground block field-sizing-content max-h-52 min-h-14 w-full resize-none bg-transparent px-1.5 py-1.5 leading-relaxed outline-none"
         />
         <div className="flex items-center gap-1 pt-1">
           {attach && (

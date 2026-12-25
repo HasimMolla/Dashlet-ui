@@ -5,7 +5,7 @@ import { PikaIcon } from "@pikaicons/react";
 import { CalendarIcon, DatabaseIcon, File02Icon } from "@pikaicons/core-free";
 import { Composer, type ContextItem } from "@/components/dashlet/composer";
 import { Loader } from "@/components/dashlet/loader";
-import { Select } from "@/components/dashlet/select";
+import { ModelPicker } from "@/components/dashlet/model-picker";
 import { Thread } from "@/components/dashlet/thread";
 
 const icons = { table: DatabaseIcon, file: File02Icon, range: CalendarIcon };
@@ -14,6 +14,16 @@ const all: ContextItem[] = [
   { id: "december", kind: "range", label: "1 to 25 December" },
   { id: "customers", kind: "table", label: "Customers", note: "312 rows" },
   { id: "terms", kind: "file", label: "payment-terms.pdf", note: "4 pages" },
+];
+const models = [
+  { name: "Atlas Large", note: "Hard sums", strength: 94, speed: 42, price: 15, context: 1e6 },
+  { name: "Finch 3", note: "Code and tables", strength: 88, speed: 76, price: 6, context: 2e5 },
+  { name: "Atlas Mini", note: "Everyday use", strength: 81, speed: 118, price: 2.4, context: 4e5 },
+];
+const efforts = [
+  { label: "Quick", tokens: 400 },
+  { label: "Balanced", tokens: 2000 },
+  { label: "Deep", tokens: 6000 },
 ];
 const answers: Record<string, string> = {
   "Who pays late?":
@@ -27,6 +37,7 @@ const answers: Record<string, string> = {
 export default function Demo() {
   const [context, setContext] = React.useState(all.slice(0, 2));
   const [model, setModel] = React.useState("Atlas Mini");
+  const [effort, setEffort] = React.useState(1);
   const [asked, setAsked] = React.useState("");
   const [busy, setBusy] = React.useState(false);
 
@@ -69,13 +80,15 @@ export default function Demo() {
           onSelect: () => setContext([...context, c]),
         }))}
         model={
-          <Select
-            label="Model"
-            inline
-            size="sm"
-            options={["Atlas Mini", "Atlas Large", "Finch 3"]}
+          <ModelPicker
+            variant="ghost"
+            align="end"
+            models={models}
             value={model}
-            onChange={e => setModel(e.target.value)}
+            onChange={setModel}
+            efforts={efforts}
+            effort={effort}
+            onEffortChange={setEffort}
           />
         }
         suggestions={Object.keys(answers).filter(q => q !== asked)}
