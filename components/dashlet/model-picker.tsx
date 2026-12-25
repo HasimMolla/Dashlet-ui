@@ -30,7 +30,10 @@ const traits = {
 };
 type Trait = keyof typeof traits;
 
-export interface ModelListProps extends Omit<React.ComponentProps<"div">, "onChange"> {
+export interface ModelPickerProps extends Omit<
+  PopoverProps,
+  "button" | "children" | "value" | "onChange"
+> {
   models: Model[];
   /** Name of the chosen model. */
   value: string;
@@ -42,7 +45,15 @@ export interface ModelListProps extends Omit<React.ComponentProps<"div">, "onCha
   onEffortChange: (step: number) => void;
 }
 
-/** The choice itself, for a settings page: models to compare and sort, how hard to think, and what an answer then costs. */
+export interface ModelListProps
+  extends
+    Omit<React.ComponentProps<"div">, "onChange">,
+    Pick<
+      ModelPickerProps,
+      "models" | "value" | "onChange" | "efforts" | "effort" | "onEffortChange"
+    > {}
+
+/** The same choice without the menu, for a settings page. It takes the model and effort props of ModelPicker. */
 export function ModelList({
   models,
   value,
@@ -64,7 +75,14 @@ export function ModelList({
   const seconds = Math.max(1, Math.round(step.tokens / model.speed));
 
   return (
-    <div className={cn("@container text-[13px]", className)} {...props}>
+    <div
+      className={cn("@container text-[13px]", className)}
+      // In a form, such as a Composer, Enter on a choice would send the form.
+      onKeyDown={e => {
+        if (e.key === "Enter" && e.target instanceof HTMLInputElement) e.preventDefault();
+      }}
+      {...props}
+    >
       <table className="w-full text-left">
         <caption className="sr-only">Models</caption>
         <thead>
@@ -194,11 +212,6 @@ export function ModelList({
   );
 }
 
-export interface ModelPickerProps
-  extends
-    Pick<ModelListProps, "models" | "value" | "onChange" | "efforts" | "effort" | "onEffortChange">,
-    Omit<PopoverProps, "button" | "children" | "value" | "onChange"> {}
-
 /** A menu to choose a model by what matters: strength, speed, price or context, with an effort slider and the cost of an answer. */
 export function ModelPicker({
   models,
@@ -220,7 +233,8 @@ export function ModelPicker({
         </>
       }
       aria-label={`Model: ${value}, effort: ${efforts[effort].label}`}
-      panelClassName={cn("w-[26rem] max-w-[calc(100vw-1rem)]", panelClassName)}
+      // The panel lies over the page, so its margin on a phone depends on the window.
+      panelClassName={cn("w-[26rem] max-w-[calc(100vw-1rem)] max-[27rem]:mx-2", panelClassName)}
       {...props}
     >
       <ModelList {...{ models, value, onChange, efforts, effort, onEffortChange }} />
