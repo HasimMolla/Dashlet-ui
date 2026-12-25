@@ -21,14 +21,16 @@ export function BreakdownCard({
   const total = sum(items.map(i => i.value));
   return (
     <Panel {...props}>
-      <div className="text-[28px] leading-none font-medium tracking-tight">{format(total)}</div>
+      <div className="font-display text-[28px] leading-none font-medium tracking-tight tabular-nums">
+        {format(total)}
+      </div>
       <SegmentBar
         thin
         ordered
         label={String(props.title ?? "Breakdown")}
         data={items}
         format={format}
-        className="mt-3.5 mb-1.5"
+        className="mt-4 mb-1.5"
       />
       <ul className="text-[13px]">
         {items.map((item, i) => (
@@ -40,12 +42,14 @@ export function BreakdownCard({
               className="size-2 shrink-0 rounded-[2px]"
               style={{ background: seriesColor(item, i) }}
             />
-            <span className="truncate">{item.label}</span>
+            <span className="min-w-0 flex-1 truncate">{item.label}</span>
             {item.delta !== undefined && (
               <Delta value={item.delta} good={good} className="text-xs [&_svg]:size-3" />
             )}
-            <span className="font-figure ml-auto text-xs">{format(item.value)}</span>
-            <span className="font-figure text-muted-foreground w-8 text-right text-xs">
+            <span className="font-figure min-w-16 text-right font-medium">
+              {format(item.value)}
+            </span>
+            <span className="font-figure text-muted-foreground w-9 text-right text-xs">
               {percent((item.value / total) * 100)}
             </span>
           </li>
