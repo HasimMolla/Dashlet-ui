@@ -3,14 +3,17 @@ import { ReceiptCard } from "@/components/dashlet/receipt-card";
 export default function Demo() {
   return (
     <ReceiptCard
-      title="Corner Bakery"
-      meta="24 December, 09:42, till 2"
+      title="Order 48-2207"
+      meta="Harbor Foods, 24 December, 09:42"
       items={[
-        { label: "Croissant", amount: 7.5, quantity: 3 },
-        { label: "Flat white", amount: 7, quantity: 2 },
-        { label: "Rye bread", amount: 5.2, quantity: 1 },
+        { label: "Label printer", amount: 578, quantity: 2 },
+        { label: "Barcode scanner", amount: 447, quantity: 3 },
+        { label: "Paper rolls, box of 50", amount: 64, quantity: 1 },
       ]}
-      extras={[{ label: "Tax, 7%", amount: 1.38 }]}
+      extras={[
+        { label: "Delivery", amount: 18 },
+        { label: "VAT, 21%", amount: 232.47 },
+      ]}
     />
   );
 }
