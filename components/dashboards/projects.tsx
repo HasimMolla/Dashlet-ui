@@ -2,7 +2,14 @@
 
 import * as React from "react";
 import { PikaIcon } from "@pikaicons/react";
-import { AlarmIcon, CalendarIcon, ChatIcon, ClipboardCheckIcon, FlagIcon, FolderIcon } from "@pikaicons/core-free";
+import {
+  AlarmIcon,
+  CalendarIcon,
+  ChatIcon,
+  ClipboardCheckIcon,
+  FlagIcon,
+  FolderIcon,
+} from "@pikaicons/core-free";
 import { PEOPLE, WEEKDAYS } from "@/lib/demo";
 import { percent, sum } from "@/lib/dashlet";
 import { ActivityFeed } from "@/components/dashlet/activity-feed";
@@ -15,7 +22,6 @@ import { Checkbox } from "@/components/dashlet/checkbox";
 import { DashboardShell } from "@/components/dashlet/dashboard-shell";
 import { Heatmap } from "@/components/dashlet/heatmap";
 import { LineChart } from "@/components/dashlet/line-chart";
-import { Mascot } from "@/components/dashlet/mascot";
 import { Panel } from "@/components/dashlet/panel";
 import { SegmentBar } from "@/components/dashlet/segment-bar";
 import { Tabs } from "@/components/dashlet/tabs";
@@ -72,7 +78,10 @@ export default function Projects() {
     <DashboardShell
       brand={
         <>
-          <Mascot still className="w-6" /> Hopscotch
+          <span className="bg-primary text-primary-foreground grid size-6 shrink-0 place-items-center rounded-sm">
+            <PikaIcon icon={FlagIcon} size={14} aria-hidden />
+          </span>
+          Hopscotch
         </>
       }
       nav={[
