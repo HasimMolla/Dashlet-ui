@@ -8,8 +8,8 @@ import { StyleDock } from "@/components/site/style";
 
 /* Columns of live parts, wider than the window on purpose. */
 const columns: [width: number, parts: ComponentName[]][] = [
-  [330, ["checklist", "breakdown-card", "agenda"]],
-  [380, ["activity-feed", "quota-card", "donut-chart"]],
+  [330, ["activity-feed", "breakdown-card", "agenda"]],
+  [380, ["approval-card", "quota-card", "donut-chart"]],
   [640, ["metric-rail", "data-table"]],
   [380, ["incident-card", "bar-list", "leaderboard"]],
   [330, ["person-card", "goal-card", "receipt-card"]],
