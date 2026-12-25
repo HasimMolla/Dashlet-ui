@@ -1,10 +1,22 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-  images: {
-    domains: ["images.unsplash.com"],
-  },
+const config: NextConfig = {
+  // Links and install commands from Nirmaan UI keep working.
+  redirects: async () => [
+    { source: "/r/nirmaan-card.json", destination: "/r/panel.json", permanent: true },
+    {
+      source: "/r/nirmaan-gitHub-button.json",
+      destination: "/r/github-button.json",
+      permanent: true,
+    },
+    { source: "/r/nirmaan-:name.json", destination: "/r/:name.json", permanent: true },
+    { source: "/about", destination: "/", permanent: true },
+    { source: "/dashboards", destination: "/industries", permanent: true },
+    { source: "/dashboards/:slug", destination: "/industries/:slug", permanent: true },
+    { source: "/docs/:kind(components|blocks)", destination: "/components", permanent: true },
+    { source: "/docs/components/card", destination: "/docs/panel", permanent: true },
+    { source: "/docs/:kind(components|blocks)/:name", destination: "/docs/:name", permanent: true },
+  ],
 };
 
-export default nextConfig;
+export default config;
