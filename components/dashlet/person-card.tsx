@@ -37,7 +37,7 @@ export function PersonCard({
       {facts.length > 0 && (
         <dl
           className={cn(
-            "mt-4 grid gap-x-4 gap-y-3 text-[13px]",
+            "mt-4 grid gap-x-4 gap-y-3 border-t pt-4 text-[13px]",
             facts.length === 3 ? "grid-cols-3" : "grid-cols-2",
           )}
         >

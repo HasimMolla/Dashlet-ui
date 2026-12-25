@@ -1,22 +1,32 @@
+"use client";
+
+import * as React from "react";
 import { Button } from "@/components/dashlet/button";
 import { PersonCard } from "@/components/dashlet/person-card";
 
 export default function Demo() {
+  const [mine, setMine] = React.useState(false);
   return (
     <PersonCard
       className="w-full max-w-sm"
-      name="Asha Rao"
-      role="Nurse, ward 4"
+      name="Lucia Vega"
+      role="Head of purchasing, Harbor Foods"
       status="good"
       facts={[
-        { label: "Shift", value: "07:00 to 15:00" },
-        { label: "Patients", value: 6 },
-        { label: "Since", value: "2019" },
+        { label: "Orders", value: "128" },
+        { label: "Open quotes", value: "3" },
+        { label: "Owner", value: mine ? "You" : "Ken Ito" },
       ]}
     >
-      <Button size="sm">Message</Button>
-      <Button size="sm" variant="secondary">
-        Swap shift
+      <Button size="sm" onClick={() => setMine(!mine)}>
+        {mine ? "Give back to Ken Ito" : "Take over"}
+      </Button>
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() => window.open("mailto:lucia.vega@harborfoods.example")}
+      >
+        Write an email
       </Button>
     </PersonCard>
   );
