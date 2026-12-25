@@ -1,0 +1,1 @@
+Dashlet UI: the React library for dashboards. A revenue dashboard, and in front of it a card where an agent asks a person to approve a refund.
