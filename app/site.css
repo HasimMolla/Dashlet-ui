@@ -1,0 +1,55 @@
+/* Only for this website. The library itself needs nothing from here. */
+.shiki,
+.shiki span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+}
+.shiki {
+  overflow-x: auto;
+  padding: 1rem;
+  font-size: 12.5px;
+  line-height: 1.65;
+  tab-size: 2;
+}
+
+/* Code that the playground writes, in the same colours. */
+.code-text {
+  color: light-dark(#0a3069, #a5d6ff);
+}
+.code-word {
+  color: light-dark(#cf222e, #ff7b72);
+}
+.code-tag {
+  color: light-dark(#116329, #7ee787);
+}
+.code-number,
+.code-name {
+  color: light-dark(#0550ae, #79c0ff);
+}
+/* The lines of a new card are written one after the other. */
+@media (prefers-reduced-motion: no-preference) {
+  .animate-rise {
+    animation: rise 0.35s ease-out;
+  }
+  .animate-write {
+    animation: write 0.45s both;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes write {
+  from {
+    clip-path: inset(0 100% 0 0);
+    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+}
+
+/* A new theme or colour is drawn over the old one, see reveal() in style.tsx. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
