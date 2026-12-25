@@ -12,7 +12,7 @@ import { CopyButton } from "@/components/site/copy-button";
 import { Switcher } from "@/components/site/docs/switcher";
 import { DocPage, DocSection, Go } from "@/components/site/docs/page";
 import { CopyText } from "@/components/site/industries/copy-text";
-import { designOf } from "@/components/site/industries/facts";
+import { designOf } from "@/components/site/industries/design";
 import { Board, Demo, Thumb } from "@/components/site/live";
 import { PropsTable, Words } from "@/components/site/props-table";
 import { Stage } from "@/components/site/stage";
