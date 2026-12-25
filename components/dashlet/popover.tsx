@@ -51,7 +51,7 @@ export function Popover({
           } as React.CSSProperties
         }
         className={cn(
-          "bg-popover text-popover-foreground max-h-[80vh] min-w-44 overflow-auto rounded-lg p-1.5 text-[13px] shadow-float transition-[opacity,translate] duration-150 supports-[position-area:bottom]:inset-auto supports-[position-area:bottom]:my-1.5 [&:popover-open]:opacity-100 starting:[&:popover-open]:-translate-y-1 starting:[&:popover-open]:opacity-0",
+          "bg-popover text-popover-foreground shadow-float max-h-[80vh] min-w-44 overflow-auto rounded-lg p-1.5 text-[13px] transition-[opacity,translate] duration-150 supports-[position-area:bottom]:inset-auto supports-[position-area:bottom]:my-1.5 [&:popover-open]:opacity-100 starting:[&:popover-open]:-translate-y-1 starting:[&:popover-open]:opacity-0",
           panelClassName,
         )}
       >

@@ -2,7 +2,14 @@
 
 import * as React from "react";
 import { PikaIcon } from "@pikaicons/react";
-import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DownloadDownIcon, SearchBigIcon } from "@pikaicons/core-free";
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DownloadDownIcon,
+  SearchBigIcon,
+} from "@pikaicons/core-free";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/dashlet/button";
 import { Checkbox } from "@/components/dashlet/checkbox";

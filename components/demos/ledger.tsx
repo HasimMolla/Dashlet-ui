@@ -1,7 +1,12 @@
 "use client";
 
 import { PikaIcon } from "@pikaicons/react";
-import { BuildingApartmentTwoIcon, CoffeeCup01Icon, HomeSimpleIcon, TrainIcon } from "@pikaicons/core-free";
+import {
+  BuildingApartmentTwoIcon,
+  CoffeeCup01Icon,
+  HomeSimpleIcon,
+  TrainIcon,
+} from "@pikaicons/core-free";
 import { Ledger } from "@/components/dashlet/ledger";
 import { Panel } from "@/components/dashlet/panel";
 

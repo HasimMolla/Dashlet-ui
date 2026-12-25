@@ -38,7 +38,7 @@ export function Segmented<T extends string>({
           <label
             key={v}
             className={cn(
-              "text-muted-foreground hover:text-foreground has-checked:bg-card has-checked:text-foreground has-focus-visible:outline-ring relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm font-medium whitespace-nowrap transition-colors has-checked:shadow-raised has-focus-visible:outline-2 [&_svg]:size-3.5",
+              "text-muted-foreground hover:text-foreground has-checked:bg-card has-checked:text-foreground has-focus-visible:outline-ring has-checked:shadow-raised relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm font-medium whitespace-nowrap transition-colors has-focus-visible:outline-2 [&_svg]:size-3.5",
               size === "sm" ? "h-6 px-2 text-xs" : "h-8 px-3 text-[13px]",
             )}
           >

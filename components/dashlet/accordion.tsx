@@ -23,7 +23,8 @@ export function Accordion({ items, multiple, className, ...props }: AccordionPro
         >
           <summary className="flex list-none items-center gap-3 rounded-lg px-4 py-3.5 text-sm font-medium [&::-webkit-details-marker]:hidden">
             {item.title}
-            <PikaIcon icon={PlusIcon}
+            <PikaIcon
+              icon={PlusIcon}
               className="text-muted-foreground ml-auto size-4 shrink-0 transition-transform group-open:rotate-45"
               aria-hidden
             />

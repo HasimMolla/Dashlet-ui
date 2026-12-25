@@ -24,8 +24,16 @@ export default function Demo() {
           {
             label: "Pages",
             items: [
-              { label: "Invoices", icon: <PikaIcon icon={File02Icon} />, onSelect: pick("Invoices") },
-              { label: "Settings", icon: <PikaIcon icon={Settings01Icon} />, onSelect: pick("Settings") },
+              {
+                label: "Invoices",
+                icon: <PikaIcon icon={File02Icon} />,
+                onSelect: pick("Invoices"),
+              },
+              {
+                label: "Settings",
+                icon: <PikaIcon icon={Settings01Icon} />,
+                onSelect: pick("Settings"),
+              },
             ],
           },
           {

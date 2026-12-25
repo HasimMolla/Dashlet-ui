@@ -239,7 +239,7 @@ export function WeatherCard({
               </span>
               <span className="bg-foreground/6 relative h-1 flex-1 rounded-full" aria-hidden>
                 <span
-                  className="bg-chart-6 absolute inset-y-0 rounded-full"
+                  className="bg-chart-6 absolute inset-y-0 min-w-1 rounded-full"
                   style={{ left: `${along(d.low)}%`, right: `${100 - along(d.high)}%` }}
                 />
                 {!i && (

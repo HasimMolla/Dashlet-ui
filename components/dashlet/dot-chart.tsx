@@ -79,7 +79,10 @@ export function DotChart({
           {data.map((d, i) => (
             <li key={d.label} {...watch(i)} className="flex items-center gap-2 py-1">
               <span
-                className={cn("size-2 shrink-0", shape === "dot" ? "rounded-full" : "rounded-[2px]")}
+                className={cn(
+                  "size-2 shrink-0",
+                  shape === "dot" ? "rounded-full" : "rounded-[2px]",
+                )}
                 style={{ background: seriesColor(d, i) }}
               />
               <span className="truncate">{d.label}</span>

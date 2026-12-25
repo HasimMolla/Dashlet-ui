@@ -56,7 +56,7 @@ export function SlotGrid({ groups, words, onSelect, className }: SlotGridProps) 
                   type="button"
                   onClick={() => onSelect?.(s)}
                   className={cn(
-                    "min-w-0 rounded-sm px-2 py-1.5 text-left ring-1 ring-black/5 ring-inset transition-[filter] hover:brightness-95",
+                    "min-w-0 rounded-sm px-2 py-1.5 text-left ring-1 ring-black/5 transition-[filter] ring-inset hover:brightness-95",
                     looks[s.status],
                   )}
                 >

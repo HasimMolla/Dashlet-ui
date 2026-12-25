@@ -71,7 +71,8 @@ export function StatementTable({
                 onClick={() => flip(key)}
                 className="-ml-1 flex items-center gap-1 hover:underline"
               >
-                <PikaIcon icon={ChevronRightIcon}
+                <PikaIcon
+                  icon={ChevronRightIcon}
                   className={cn(
                     "text-muted-foreground size-3.5 transition-transform",
                     isOpen && "rotate-90",

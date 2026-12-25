@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { clamp, money } from "@/lib/dashlet";
+import { clamp, money, scale } from "@/lib/dashlet";
 import { AreaChart } from "@/components/dashlet/area-chart";
 import { Delta } from "@/components/dashlet/delta";
 import { Segmented } from "@/components/dashlet/segmented";
@@ -103,7 +103,7 @@ export function QuoteCard({
         <span className="bg-foreground/8 relative h-1.5 flex-1 rounded-full" aria-hidden>
           <span
             className="bg-card ring-chart-1 absolute top-1/2 size-2.5 -translate-1/2 rounded-full ring-2"
-            style={{ left: `${clamp(((price - day.low) / (day.high - day.low)) * 100, 0, 100)}%` }}
+            style={{ left: `${clamp(scale(day.low, day.high, 0, 100)(price), 0, 100)}%` }}
           />
         </span>
         <span>

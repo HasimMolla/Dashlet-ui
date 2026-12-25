@@ -21,7 +21,7 @@ export interface PermissionTableProps extends Omit<PanelProps, "title" | "childr
   groups: { label: string; items: { id: string; label: string }[] }[];
   /** What each role may do now: permission ids by role id. */
   value: Record<string, string[]>;
-  /** Called with the full picture, not only with what changed. */
+  /** Called with the permissions of every role, changed or unchanged. */
   onSave: (value: Record<string, string[]>) => void;
 }
 

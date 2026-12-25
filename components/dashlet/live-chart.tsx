@@ -46,10 +46,7 @@ export function LiveChart({
       ref={ref}
       role="img"
       aria-label={`${label}: now ${format(now)}`}
-      className={cn(
-        "bg-tray text-foreground relative overflow-hidden rounded-md",
-        className,
-      )}
+      className={cn("bg-tray text-foreground relative overflow-hidden rounded-md", className)}
       {...props}
     >
       <svg viewBox={`0 0 ${width} ${height}`} className="block w-full" aria-hidden>

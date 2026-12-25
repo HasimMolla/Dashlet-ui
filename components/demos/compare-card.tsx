@@ -5,11 +5,11 @@ export default function Demo() {
   return (
     <CompareCard
       className="w-full max-w-sm"
-      label="Money this month"
+      label="Invoices of December"
       format={money}
       sides={[
-        { label: "Came in", value: 8240, note: "41 payments" },
-        { label: "Went out", value: 5130, note: "88 payments" },
+        { label: "Paid", value: 184_200, note: "212 invoices" },
+        { label: "Still open", value: 61_400, note: "48 invoices" },
       ]}
     />
   );

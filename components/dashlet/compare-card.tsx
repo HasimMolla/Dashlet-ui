@@ -39,7 +39,7 @@ export function CompareCard({
           </div>
         ))}
       </div>
-      <div className="mt-4 flex h-2.5 gap-0.5" aria-hidden>
+      <div className="mt-4 flex h-2 gap-0.5" aria-hidden>
         <span
           className="bg-chart-1 rounded-l-full rounded-r-xs"
           style={{ width: `${(sides[0].value / total) * 100}%` }}

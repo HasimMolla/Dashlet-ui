@@ -17,10 +17,7 @@ export function DepartureBoard({ label, columns, rows, className, ...props }: De
     <div
       role="table"
       aria-label={label}
-      className={cn(
-        "bg-tray text-foreground overflow-x-auto rounded-md p-3.5",
-        className,
-      )}
+      className={cn("bg-tray text-foreground overflow-x-auto rounded-md p-3.5", className)}
       {...props}
     >
       <div role="rowgroup" className="min-w-md">

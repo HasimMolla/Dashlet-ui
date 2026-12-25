@@ -23,7 +23,7 @@ export function ImageCard({
 }: ImageCardProps) {
   return (
     <figure
-      className={cn("group bg-card min-w-0 overflow-hidden rounded-xl shadow-raised", className)}
+      className={cn("group bg-card shadow-raised min-w-0 overflow-hidden rounded-xl", className)}
       {...props}
     >
       <div className="aspect-4/3 overflow-hidden">

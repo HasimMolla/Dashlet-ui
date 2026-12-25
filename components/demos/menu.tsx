@@ -1,5 +1,10 @@
 import { PikaIcon } from "@pikaicons/react";
-import { CopyIcon, DeleteDustbin01Icon, PencilEditIcon, ThreeDotsMenuHorizontalIcon } from "@pikaicons/core-free";
+import {
+  CopyIcon,
+  DeleteDustbin01Icon,
+  PencilEditIcon,
+  ThreeDotsMenuHorizontalIcon,
+} from "@pikaicons/core-free";
 import { Menu } from "@/components/dashlet/menu";
 
 export default function Demo() {

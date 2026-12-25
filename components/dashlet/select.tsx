@@ -25,7 +25,7 @@ export function Select({ label, options, inline, size = "md", className, ...prop
       <span className="relative flex items-center">
         <select
           className={cn(
-            "bg-card hover:bg-accent w-full appearance-none truncate rounded-md pr-8 font-medium shadow-raised disabled:opacity-50",
+            "bg-card hover:bg-accent shadow-raised w-full appearance-none truncate rounded-md pr-8 font-medium disabled:opacity-50",
             size === "sm" ? "h-7 pl-2.5 text-xs" : "h-9 pl-3",
           )}
           {...props}
@@ -39,7 +39,8 @@ export function Select({ label, options, inline, size = "md", className, ...prop
             );
           })}
         </select>
-        <PikaIcon icon={ChevronDownIcon}
+        <PikaIcon
+          icon={ChevronDownIcon}
           className="text-muted-foreground pointer-events-none absolute right-2.5 size-3.5"
           aria-hidden
         />

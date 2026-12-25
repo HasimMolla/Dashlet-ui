@@ -186,7 +186,7 @@ export function ChangeCard({
         })}
       </ul>
       <footer className="flex min-h-10 flex-wrap items-center justify-end gap-1.5 px-1.5 pt-3 pb-1.5">
-        <p className="text-muted-foreground mr-auto pl-2 text-xs @max-md:w-full">
+        <p className={cn("text-muted-foreground mr-auto pl-2 text-xs", !saved && "@max-md:w-full")}>
           {saved
             ? `Saved by ${saved.by}, ${saved.time}`
             : open.length === changes.length

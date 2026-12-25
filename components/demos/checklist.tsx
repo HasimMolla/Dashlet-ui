@@ -4,12 +4,12 @@ export default function Demo() {
   return (
     <Checklist
       className="w-full max-w-sm"
-      label="Before we open"
+      label="Before the month closes"
       tasks={[
-        { id: "till", label: "Count the till", hint: "08:30", done: true },
-        { id: "oven", label: "Warm up the oven", hint: "Ravi", done: true },
-        { id: "sign", label: "Put out the sign", hint: "Mina" },
-        { id: "plants", label: "Water the plants" },
+        { id: "bank", label: "Match the bank payments", hint: "Maya Osei", done: true },
+        { id: "payroll", label: "Book the payroll", hint: "Maya Osei", done: true },
+        { id: "bills", label: "Approve 6 open bills", hint: "Omar Haddad" },
+        { id: "lock", label: "Lock December", hint: "31 Dec" },
       ]}
     />
   );

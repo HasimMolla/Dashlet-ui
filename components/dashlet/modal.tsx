@@ -57,7 +57,7 @@ export function Modal({
       onClose={onClose}
       onClick={e => closeOnOutsideClick && e.target === e.currentTarget && onClose()}
       className={cn(
-        "bg-card text-foreground m-auto w-[calc(100%-2rem)] rounded-xl opacity-0 shadow-float transition-[opacity,translate,overlay,display] transition-discrete duration-200 backdrop:bg-black/35 backdrop:backdrop-blur-[2px] backdrop:opacity-0 backdrop:transition-opacity open:opacity-100 open:backdrop:opacity-100 motion-reduce:transition-none starting:open:opacity-0 starting:open:backdrop:opacity-0",
+        "bg-card text-foreground shadow-float m-auto w-[calc(100%-2rem)] rounded-xl opacity-0 transition-[opacity,translate,overlay,display] transition-discrete duration-200 backdrop:bg-black/35 backdrop:opacity-0 backdrop:backdrop-blur-[2px] backdrop:transition-opacity open:opacity-100 open:backdrop:opacity-100 motion-reduce:transition-none starting:open:opacity-0 starting:open:backdrop:opacity-0",
         side === "right"
           ? "mr-2 h-[calc(100dvh-1rem)] max-h-none max-w-md translate-x-8 open:translate-x-0 starting:open:translate-x-8"
           : ["translate-y-3 open:translate-y-0 starting:open:translate-y-3", sizes[size]],
@@ -84,9 +84,7 @@ export function Modal({
             <PikaIcon icon={MultipleCrossCancelIcon} className="size-4" />
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-auto p-4 text-[13px]">
-          {children}
-        </div>
+        <div className="min-h-0 flex-1 overflow-auto p-4 text-[13px]">{children}</div>
         {footer && <footer className="flex justify-end gap-2 border-t p-3">{footer}</footer>}
       </div>
     </dialog>

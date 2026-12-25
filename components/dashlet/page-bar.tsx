@@ -90,7 +90,7 @@ export function PageBar({
               <>
                 <PikaIcon icon={NotificationBellOnIcon} />
                 {unread > 0 && (
-                  <span className="bg-critical font-figure absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[11px] leading-none text-card">
+                  <span className="bg-critical font-figure text-card absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[11px] leading-none">
                     {unread}
                   </span>
                 )}

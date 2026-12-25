@@ -68,6 +68,9 @@ export function TraceChart({ label, root, className }: TraceChartProps) {
   ];
   const at = (ms: number) => `${Math.round(((ms - root.start) / total) * 1e4) / 100}%`;
   const marks = ticks(0, total, 4).filter(t => t < total);
+  const grid = marks
+    .map(m => `linear-gradient(var(--border) 0 0) ${at(m + root.start)} 0 / 1px 100% no-repeat`)
+    .join();
   const row =
     "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 @lg:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_3.5rem_3.5rem]";
   const track = "col-span-2 @lg:col-span-1 @lg:col-start-2 @lg:row-start-1";
@@ -167,16 +170,13 @@ export function TraceChart({ label, root, className }: TraceChartProps) {
                     <span className={cn("truncate", slow && "font-medium")}>{span.label}</span>
                     {slow && <span className="sr-only">, on the slowest path</span>}
                   </span>
+                  {/* Narrow, every bar lies in a trough of its own instead of on grid lines. */}
                   <span
-                    className={cn(track, "relative h-3 @lg:h-8")}
-                    style={{
-                      background: marks
-                        .map(
-                          m =>
-                            `linear-gradient(var(--border) 0 0) ${at(m + root.start)} 0 / 1px 100% no-repeat`,
-                        )
-                        .join(),
-                    }}
+                    className={cn(
+                      track,
+                      "@max-lg:bg-muted relative h-3 rounded-xs @lg:h-8 @lg:[background:var(--grid)]",
+                    )}
+                    style={{ "--grid": grid } as React.CSSProperties}
                     aria-hidden
                   >
                     <span

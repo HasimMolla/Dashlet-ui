@@ -84,10 +84,7 @@ export function AvatarGroup({
       ))}
       {rest > 0 && (
         <span
-          className={cn(
-            "bg-muted grid place-items-center rounded-[28%] font-medium",
-            sizes[size],
-          )}
+          className={cn("bg-muted grid place-items-center rounded-[28%] font-medium", sizes[size])}
         >
           <span className="sr-only">and </span>+{rest}
         </span>

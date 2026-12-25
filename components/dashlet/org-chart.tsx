@@ -75,7 +75,13 @@ function Branch({ node, edge }: { node: OrgNode; edge?: { first: boolean; last: 
 /** Who works with whom, from the top down. Scrolls sideways when a team is wide. */
 export function OrgChart({ label, root, className, ...props }: OrgChartProps) {
   return (
-    <div className={cn("overflow-x-auto p-1", className)} tabIndex={0} role="group" aria-label={label} {...props}>
+    <div
+      className={cn("overflow-x-auto p-1", className)}
+      tabIndex={0}
+      role="group"
+      aria-label={label}
+      {...props}
+    >
       <ul className="mx-auto w-max">
         <Branch node={root} />
       </ul>

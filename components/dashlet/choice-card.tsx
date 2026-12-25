@@ -91,7 +91,7 @@ export function ChoiceCard({
                   scope="col"
                   className={cn("p-0 align-bottom font-normal transition-colors", tint(o))}
                 >
-                  <label className="has-focus-visible:outline-ring relative flex h-full cursor-pointer flex-col p-3 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-disabled:cursor-default @md:px-3.5">
+                  <label className="has-focus-visible:outline-ring flex h-full cursor-pointer flex-col p-3 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-disabled:cursor-default @md:px-3.5">
                     <span className="mb-2 flex h-5 items-center justify-between gap-1">
                       <input
                         type="radio"

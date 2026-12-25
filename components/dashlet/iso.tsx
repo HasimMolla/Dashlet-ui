@@ -46,9 +46,7 @@ export function depthSort(boxes: Box[]): Box[] {
   const touch = (a: number, b: number) =>
     spans[a].every(([lo, hi], i) => lo < spans[b][i][1] && spans[b][i][0] < hi);
   const behind = (a: Box, b: Box) =>
-    a.at[0] + a.size[0] <= b.at[0] ||
-    a.at[1] + a.size[1] <= b.at[1] ||
-    z0(a) + a.size[2] <= z0(b);
+    a.at[0] + a.size[0] <= b.at[0] || a.at[1] + a.size[1] <= b.at[1] || z0(a) + a.size[2] <= z0(b);
   const out: Box[] = [];
   const seen = new Set<number>();
   const visit = (i: number) => {

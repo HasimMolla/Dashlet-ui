@@ -94,7 +94,7 @@ export function CommandMenu({
         setAt(0);
       }}
       onClick={e => e.target === e.currentTarget && onOpenChange(false)}
-      className="bg-card text-foreground mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl rounded-xl shadow-float backdrop:bg-black/35 backdrop:backdrop-blur-[2px]"
+      className="bg-card text-foreground shadow-float mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl rounded-xl backdrop:bg-black/35 backdrop:backdrop-blur-[2px]"
     >
       <div className="flex items-center gap-2.5 px-3">
         <PikaIcon icon={SearchBigIcon} className="text-muted-foreground size-4" aria-hidden />

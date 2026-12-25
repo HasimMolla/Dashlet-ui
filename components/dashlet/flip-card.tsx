@@ -46,9 +46,10 @@ export function FlipCard({ front, back, label, hover, className, ...props }: Fli
         aria-pressed={over}
         aria-label={`Turn over: ${label}`}
         onClick={() => setOver(!over)}
-        className="bg-card text-foreground hover:bg-accent absolute right-3 bottom-3 z-10 grid size-9 place-items-center rounded-full shadow-raised transition-[scale] active:scale-95"
+        className="bg-card text-foreground hover:bg-accent shadow-raised absolute right-3 bottom-3 z-10 grid size-9 place-items-center rounded-full transition-[scale] active:scale-95"
       >
-        <PikaIcon icon={RefreshIcon}
+        <PikaIcon
+          icon={RefreshIcon}
           className={cn(
             "size-4 transition-transform duration-500 motion-reduce:transition-none",
             over && "rotate-180",
