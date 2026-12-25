@@ -10,15 +10,15 @@ export interface GaugeProps extends Omit<React.ComponentProps<"div">, "children"
   value: number;
   min?: number;
   max?: number;
-  /** Coloured bands around the rim, each running up to `to`. */
+  /** Coloured bands around the rim, each running up to `to`. The one with the value stands out. */
   zones?: { to: number; color: string }[];
-  /** Formats the reading under the needle. */
+  /** Formats the reading in the middle and both ends of the scale. */
   format?: (v: number) => string;
   /** Unit or note under the reading. */
   caption?: string;
 }
 
-/** A dial with a needle. The needle sweeps in from zero, like an ignition check. */
+/** One reading on its scale, for a pressure, a load or a score. Zones show where it should be. */
 export function Gauge({
   label,
   value,
@@ -32,7 +32,10 @@ export function Gauge({
 }: GaugeProps) {
   const angle = scale(min, max, START, END);
   const at = angle(clamp(value, min, max));
-  const bands = zones ?? [{ to: max, color: "var(--input)" }];
+  const inside = zones?.findIndex(z => value <= z.to) ?? 0;
+  const arc = { fill: "none", strokeWidth: 9 };
+  const [x1, y1] = polar(100, 100, 82, 0);
+  const [x2, y2] = polar(100, 100, 100, 0);
   return (
     <div
       role="meter"
@@ -41,76 +44,67 @@ export function Gauge({
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuetext={`${format(value)}${caption ? ` ${caption}` : ""}`}
-      className={cn("mx-auto w-full max-w-60", className)}
+      className={cn("relative mx-auto w-full max-w-56", className)}
       {...props}
     >
-      <svg viewBox="0 0 200 158" className="block w-full" aria-hidden>
-        {bands.map((z, i) => {
-          const from = angle(i ? bands[i - 1].to : min);
-          return (
-            <path
-              key={i}
-              d={arcPath(100, 100, 92, from + (i ? 1.5 : 0), angle(z.to))}
-              fill="none"
-              stroke={z.color}
-              strokeWidth={5}
-            />
-          );
-        })}
-        {Array.from({ length: 41 }, (_, i) => {
-          const a = START + (i / 40) * (END - START);
-          const major = i % 5 === 0;
-          const [x1, y1] = polar(100, 100, 84, a);
-          const [x2, y2] = polar(100, 100, major ? 74 : 79, a);
-          return (
-            <line
-              key={i}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              strokeWidth={major ? 2 : 1}
-              className={major ? "stroke-foreground" : "stroke-muted-foreground/60"}
-            />
-          );
-        })}
-        {[min, (min + max) / 2, max].map((v, i) => {
-          const [x, y] = polar(100, 100, 62, angle(v));
-          return (
-            <text
-              key={i}
-              x={x}
-              y={y}
-              dy="0.35em"
-              textAnchor="middle"
-              className="fill-muted-foreground font-figure text-[9px]"
+      <svg viewBox="0 0 200 150" className="block w-full overflow-visible" aria-hidden>
+        {zones ? (
+          <>
+            {zones.map((z, i) => (
+              <path
+                key={i}
+                d={arcPath(
+                  100,
+                  100,
+                  91,
+                  angle(i ? zones[i - 1].to : min) + (i ? 1.2 : 0),
+                  angle(z.to),
+                )}
+                stroke={z.color}
+                opacity={i === inside ? 1 : 0.28}
+                {...arc}
+              />
+            ))}
+            <g
+              className="origin-[100px_100px] rotate-(--at) transition-[rotate] duration-500 motion-reduce:transition-none"
+              style={{ "--at": `${at}deg` } as React.CSSProperties}
+              strokeLinecap="round"
             >
-              {v}
-            </text>
-          );
-        })}
-        <g
-          className="origin-[100px_100px] rotate-(--at) transition-[rotate] duration-1000 ease-[cubic-bezier(.3,1.3,.5,1)] motion-reduce:transition-none starting:-rotate-120"
-          style={{ "--at": `${at}deg` } as React.CSSProperties}
-        >
-          <path d="M98 108L99.2 26h1.6L102 108Z" className="fill-foreground" />
-          <circle cx={100} cy={100} r={9} className="fill-foreground" />
-          <circle cx={100} cy={100} r={3} className="fill-card" />
-        </g>
-        <text
-          x={100}
-          y={138}
-          textAnchor="middle"
-          className="fill-foreground text-[24px] font-medium tracking-tight"
-        >
-          {format(value)}
-        </text>
-        {caption && (
-          <text x={100} y={153} textAnchor="middle" className="fill-muted-foreground text-[11px]">
-            {caption}
-          </text>
+              <line {...{ x1, y1, x2, y2 }} strokeWidth={9} className="stroke-card" />
+              <line {...{ x1, y1, x2, y2 }} strokeWidth={4} className="stroke-foreground" />
+            </g>
+          </>
+        ) : (
+          <>
+            <path
+              d={arcPath(100, 100, 91, START, END)}
+              className="stroke-foreground/8"
+              strokeLinecap="round"
+              {...arc}
+            />
+            {value > min && (
+              <path
+                d={arcPath(100, 100, 91, START, END)}
+                pathLength={100}
+                strokeDasharray={`${((at - START) / (END - START)) * 100} 200`}
+                className="stroke-chart-1 transition-[stroke-dasharray] duration-500 motion-reduce:transition-none"
+                strokeLinecap="round"
+                {...arc}
+              />
+            )}
+          </>
         )}
       </svg>
+      <div className="absolute inset-x-0 top-[40%] text-center">
+        <div className="font-display text-[28px] leading-none font-medium tracking-tight tabular-nums">
+          {format(value)}
+        </div>
+        {caption && <div className="text-muted-foreground mt-1.5 text-xs">{caption}</div>}
+      </div>
+      <div className="text-muted-foreground font-figure flex justify-between px-[6%] pt-1 text-[11px]">
+        <span>{format(min)}</span>
+        <span>{format(max)}</span>
+      </div>
     </div>
   );
 }
