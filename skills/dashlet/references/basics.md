@@ -18,7 +18,7 @@ Also takes every prop of <section>.
 
 ## delta
 
-**`Delta`** A change figure whose colour means good or bad, not up or down. Bad news also fills the box around its arrow.
+**`Delta`** A change since the last period. The colour says whether it is good news; bad news also has a frame around the arrow.
 
 - `value: number`. Change since the last period. The sign sets the arrow.
 - `good?: "up" | "down" | "neither"` = `"up"`. Which direction is good news. Use "down" for churn, cost or latency, "neither" when it is only a fact.
@@ -51,21 +51,21 @@ Also takes every prop of <span>.
 
 ## gauge
 
-**`Gauge`** A dial with a needle. The needle sweeps in from zero, like an ignition check.
+**`Gauge`** One reading on its scale, for a pressure, a load or a score. Zones show where it should be.
 
 - `label: string`. Names the gauge for screen readers.
 - `value: number`. The current value.
 - `min?: number` = `0`. Lowest value.
 - `max?: number` = `100`. Highest value.
-- `zones?: { to: number; color: string }[]`. Coloured bands around the rim, each running up to `to`.
-- `format?: (v: number) => string` = `v => String(v)`. Formats the reading under the needle.
+- `zones?: { to: number; color: string }[]`. Coloured bands around the rim, each running up to `to`. The one with the value stands out.
+- `format?: (v: number) => string` = `v => String(v)`. Formats the reading in the middle and both ends of the scale.
 - `caption?: string`. Unit or note under the reading.
 
 Also takes every prop of <div>.
 
 ## tick-meter
 
-**`TickMeter`** A level shown as lit ticks on a ruler, like a VU meter.
+**`TickMeter`** How full something is, on a fine scale: storage, seats, a price between two limits.
 
 - `label: string`. Names the meter for screen readers.
 - `value: number`. The current value.
@@ -80,9 +80,9 @@ Also takes every prop of <div>.
 
 ## tank
 
-**`Tank`** A level you can see at a glance: battery, fuel, water, stock.
+**`Tank`** A level that people compare side by side: stock in each depot, fuel, a battery.
 
-- `label: string`. Printed under the tank and read aloud.
+- `label: string`. Printed under the level and read aloud.
 - `value: number`. The current value.
 - `max?: number` = `100`. Highest value.
 - `format?: (v: number) => string` = `v => `${v}%``. Turns a value into text.
@@ -94,32 +94,28 @@ Also takes every prop of <div>.
 
 ## readout
 
-**`DotMatrix`** Draws a bitmap as lit and unlit dots.
+**`DotText`** One line of text that takes its size from the height you give it. Give the text to screen readers yourself.
 
-- `rows: string[]`. One string per row; "#" is a lit dot.
+- `text: string`
+- `even?: boolean`. Keeps the digits as wide as each other in fonts that are not monospaced.
 
 Also takes every prop of <svg>.
 
-**`DotText`** Text as dots, with no housing. Decorative: give the text to screen readers yourself.
+**`Readout`** A figure on a quiet plate that keeps its width while it changes: a clock, a queue, a counter on a wall screen.
 
-- `text: string`
-- `even?: boolean`. Give every character the same width, so columns line up.
-
-**`Readout`** A dot-matrix display: reflective LCD in light themes, glowing LED in dark.
-
-- `value: string`. Letters, digits and common symbols, including $ ₹ € £ % °.
+- `value: string`. The current value.
 - `label?: string`. What the number is, for screen readers.
 - `chars?: number` = `0`. Pad to this many characters so the display does not change width.
-- `dotClassName?: string`. Height and other classes for the dots.
+- `dotClassName?: string`. Height and other classes for the text.
 
 Also takes every prop of <div>.
 
 ## ticker-tape
 
-**`TickerTape`** A scrolling dot-matrix strip for prices, scores or departures.
+**`TickerTape`** One line of short messages that passes by: prices, rates, the state of each site. It stops while the pointer is on it.
 
 - `label: string`. Names the tape for screen readers.
-- `items: string[]`. Short messages. ↑ and ↓ are available as glyphs.
+- `items: string[]`. Short messages. What follows ↑ or ↓ is coloured as good or bad news.
 
 Also takes every prop of <div>.
 

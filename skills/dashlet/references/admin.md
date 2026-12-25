@@ -23,7 +23,7 @@ Also takes every prop of <Panel>.
 - `roles: { id: string; name: string; note?: string; locked?: boolean; }[]`
 - `groups: { label: string; items: { id: string; label: string }[] }[]`
 - `value: Record<string, string[]>`. What each role may do now: permission ids by role id.
-- `onSave: (value: Record<string, string[]>) => void`. Called with the full picture, not only with what changed.
+- `onSave: (value: Record<string, string[]>) => void`. Called with the permissions of every role, changed or unchanged.
 - `label?: string` = `"Permissions"`. Name shown on the frame and read to screen readers.
 
 Also takes every prop of <Panel>.

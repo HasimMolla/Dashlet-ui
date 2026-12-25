@@ -80,6 +80,17 @@ Also takes every prop of <section>.
 - `root: Span`. The whole request, with everything it called inside.
 - `className?: string`. Classes for the outer element.
 
+## eval-table
+
+**`EvalTable`** Test cases against the versions of a model or prompt: which ones pass, what got worse, and the answers side by side.
+
+- `versions: { name: string; note?: string }[]`. Oldest first. The last one is compared with the others.
+- `cases: EvalCase[]`
+- `pass?: number` = `80`. Lowest score that passes.
+- `defaultOpen?: string`. Id of the case that is open at the start.
+
+Also takes every prop of <Panel>.
+
 ## agent-roster
 
 **`AgentRoster`** Every agent at work: what each is doing right now, what it got done and spent today, and a switch to pause it.
@@ -118,7 +129,11 @@ Also takes every prop of <form>.
 
 ## model-picker
 
-**`ModelList`** The choice itself, for a settings page: models to compare and sort, how hard to think, and what an answer then costs.
+**`ModelList`** The same choice without the menu, for a settings page. It takes the model and effort props of ModelPicker.
+
+Also takes every prop of <div>.
+
+**`ModelPicker`** A menu to choose a model by what matters: strength, speed, price or context, with an effort slider and the cost of an answer.
 
 - `models: Model[]`
 - `value: string`. Name of the chosen model.
@@ -127,6 +142,4 @@ Also takes every prop of <form>.
 - `effort: number`. Index of the chosen step.
 - `onEffortChange: (step: number) => void`
 
-Also takes every prop of <div>.
-
-**`ModelPicker`** A menu to choose a model by what matters: strength, speed, price or context, with an effort slider and the cost of an answer.
+Also takes every prop of <Popover>.

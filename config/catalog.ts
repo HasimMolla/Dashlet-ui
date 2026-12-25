@@ -84,6 +84,7 @@ export const catalog = [
       "composer",
       "answer-card",
       "trace-chart",
+      "eval-table",
       "agent-roster",
       "change-card",
       "question-card",

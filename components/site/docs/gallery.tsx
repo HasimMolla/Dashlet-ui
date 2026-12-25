@@ -116,6 +116,7 @@ const wall: Record<ComponentName, [columns: number, height: number]> = {
   composer: [5, 430],
   "answer-card": [7, 430],
   "trace-chart": [12, 420],
+  "eval-table": [12, 430],
   "agent-roster": [12, 430],
   "change-card": [7, 420],
   "question-card": [5, 420],

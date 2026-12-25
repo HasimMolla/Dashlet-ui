@@ -19,7 +19,7 @@ Finished answers to common questions.
 - `icon?: React.ReactNode`. A picture for the metric, on a soft square.
 - `size?: "md" | "lg"` = `"md"`. "lg" is for the one number that matters most.
 - `status?: Status`. Sets the lamp and its colour.
-- `readout?: boolean`. Show the figure as dots. Use it for one card, not all of them.
+- `readout?: boolean`. Puts the figure on a plate that keeps its width, for a number that changes all the time.
 
 Also takes every prop of <Panel>.
 
@@ -46,7 +46,7 @@ Also takes every prop of <Panel>.
 
 ## goal-card
 
-**`GoalCard`** Progress to a goal against the clock: not only how far, but whether it is fast enough.
+**`GoalCard`** Progress to a goal against the clock: how far it is, and whether that is fast enough.
 
 - `label: string`. Name shown on the frame and read to screen readers.
 - `value: number`. The current value.
@@ -73,7 +73,7 @@ Also takes every prop of <Panel>.
 
 - `items: { label: string; used: number; limit: number; note?: string }[]`. What to show, in order.
 - `format?: (v: number) => string` = `v => v.toLocaleString("en-US")`. Turns a value into text.
-- `warnAt?: number` = `0.8`. Shares of the limit where the meter turns amber and red.
+- `warnAt?: number` = `0.8`. Shares of the limit where the bar turns amber and red.
 - `criticalAt?: number` = `0.95`. Turns red from this value up.
 
 Also takes every prop of <Panel>.
@@ -93,11 +93,11 @@ Also takes every prop of <Panel>.
 
 ## receipt-card
 
-**`ReceiptCard`** An order as the paper that came with it, torn off at the bottom.
+**`ReceiptCard`** One order, line by line, with the total worked out from the lines.
 
-- `title: React.ReactNode`. Shop or company name.
+- `title: React.ReactNode`. Customer, shop or order number.
 - `items: { label: string; amount: number; quantity?: number }[]`. What to show, in order.
-- `meta?: React.ReactNode`. Date, number, till: small lines under the name.
+- `meta?: React.ReactNode`. Date, number, till: a small line under the name.
 - `extras?: { label: string; amount: number }[]` = `[]`. Lines between the items and the total, such as tax or a discount.
 - `totalLabel?: string` = `"Total"`
 - `format?: (v: number) => string` = `v => money(v, 2)`. Turns a value into text.
@@ -106,7 +106,7 @@ Also takes every prop of <div>.
 
 ## bank-card
 
-**`BankCard`** A payment card you can almost pick up.
+**`BankCard`** A payment card with its balance, last four digits and expiry.
 
 - `label: string`. Card name or issuing bank.
 - `holder: string`
@@ -114,7 +114,7 @@ Also takes every prop of <div>.
 - `expires: string`
 - `balance?: string`. Balance or limit, already formatted.
 - `look?: "teal" | "copper" | "graphite" | "indigo"` = `"teal"`
-- `frozen?: boolean`
+- `frozen?: boolean`. Greys the card out and says so.
 
 Also takes every prop of <div>.
 
@@ -132,7 +132,7 @@ Also takes every prop of <Panel>.
 
 ## incident-card
 
-**`IncidentCard`** An open incident: what is broken, for how long, who is on it, what changed last.
+**`IncidentCard`** An open incident: what is broken, for how long, who works on it and what changed last.
 
 - `code: string`
 - `title: string`. The heading.
@@ -147,7 +147,7 @@ Also takes every prop of <Panel>.
 
 ## route-card
 
-**`RouteCard`** One journey, drawn to scale.
+**`RouteCard`** One journey: where it started, where it is now and when it should arrive.
 
 - `code: string`. Shipment, trip or flight number.
 - `from: { place: string; time: string }`
@@ -161,17 +161,17 @@ Also takes every prop of <div>.
 
 ## insight-card
 
-**`InsightCard`** Dash stands on the edge of the card and points something out. Use it for one finding per page.
+**`InsightCard`** One finding in a sentence, with what to do about it. Use it once on a page.
 
 - `title: React.ReactNode`. The finding, in one plain sentence.
-- `mood?: Mood` = `"idle"`
+- `mood?: "idle" | "happy" | "alert" | "busy" | "sleep" | "lost"` = `"idle"`. Picks the icon: "happy" for good news, "alert" for a warning, "idle" for a remark.
 - `action?: React.ReactNode`. What to do about it.
 
 Also takes every prop of <div>.
 
 ## activity-feed
 
-**`ActivityFeed`** What happened, newest first, hung on a time ruler.
+**`ActivityFeed`** What happened, newest first, along a line.
 
 - `items: { time: string; title: React.ReactNode; note?: React.ReactNode; status?: Status; }[]`. What to show, in order.
 
@@ -198,19 +198,19 @@ Also takes every prop of <Panel>.
 
 ## agenda
 
-**`Agenda`** One day on a vertical ruler.
+**`Agenda`** One day by the hour. Events at the same time sit side by side.
 
 - `from: number`. First and last hour shown, on a 24-hour clock.
 - `to: number`
 - `events: { label: string; start: number; end: number; note?: string; color?: string }[]`. `start` and `end` are hours, so 9.5 is half past nine.
-- `now?: number`. Draws the needle at the current time.
+- `now?: number`. Draws a line at the current time.
 - `hourHeight?: number` = `44`. Pixels per hour.
 
 Also takes every prop of <div>.
 
 ## steps
 
-**`Steps`** Where something is in a fixed sequence: an order, a deploy, an application.
+**`Steps`** Where something is in a fixed sequence: an order, a release, an application.
 
 - `steps: { label: string; note?: string }[]`
 - `current: number`. Index of the step in progress. Use steps.length when all are done.
