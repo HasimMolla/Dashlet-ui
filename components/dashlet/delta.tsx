@@ -12,7 +12,7 @@ export interface DeltaProps extends React.ComponentProps<"span"> {
   digits?: number;
 }
 
-/** A change figure whose colour means good or bad, not up or down. Bad news also fills the box around its arrow. */
+/** A change since the last period. The colour says whether it is good news; bad news also has a frame around the arrow. */
 export function Delta({
   value,
   good = "up",
@@ -36,7 +36,8 @@ export function Delta({
       <span
         className={cn(
           "grid size-[1.25em] shrink-0 place-items-center rounded-xs",
-          !plain && (better ? "bg-good/15" : "bg-critical-text text-card"),
+          !plain &&
+            (better ? "bg-good/15" : "bg-critical/12 ring-critical-text/50 ring-1 ring-inset"),
         )}
       >
         <PikaIcon
