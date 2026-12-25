@@ -1,0 +1,7 @@
+node_modules
+.next
+pnpm-lock.yaml
+AGENTS.md
+# Made by scripts/skill.ts
+config/parts.json
+skills/dashlet/references
