@@ -17,7 +17,7 @@ export interface TickMeterProps extends React.ComponentProps<"div"> {
   valueText?: string;
 }
 
-/** A level shown as lit ticks on a ruler, like a VU meter. */
+/** How full something is, on a fine scale: storage, seats, a price between two limits. */
 export function TickMeter({
   label,
   value,
@@ -30,11 +30,13 @@ export function TickMeter({
   className,
   ...props
 }: TickMeterProps) {
-  const at = (v: number) => clamp((v / max) * 100, 0, 100);
+  const at = (v: number) => clamp((v / (max || 1)) * 100, 0, 100);
   const lit =
     color ??
     (value >= criticalAt ? "var(--critical)" : value >= warnAt ? "var(--warn)" : "var(--chart-1)");
-  const mask = "repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 5px)";
+  // The colour ends between two ticks, so there is never half a tick.
+  const end = `round(${at(value)}%, 5px)`;
+  const mask = "repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 5px)";
   return (
     <div
       role="meter"
@@ -43,13 +45,13 @@ export function TickMeter({
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuetext={valueText}
-      className={cn("relative h-4 w-full", className)}
+      className={cn("relative h-3 w-full", className)}
       {...props}
     >
       <div
         className="h-full w-full"
         style={{
-          background: `linear-gradient(90deg, ${lit} ${at(value)}%, var(--input) ${at(value)}%)`,
+          background: `linear-gradient(90deg, ${lit} ${end}, color-mix(in oklab, var(--foreground) 11%, transparent) ${end})`,
           maskImage: mask,
           WebkitMaskImage: mask,
         }}
