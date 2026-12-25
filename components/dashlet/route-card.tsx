@@ -16,7 +16,7 @@ export interface RouteCardProps extends React.ComponentProps<"div"> {
   note?: string;
 }
 
-/** One journey, drawn to scale. */
+/** One journey: where it started, where it is now and when it should arrive. */
 export function RouteCard({
   code,
   from,
@@ -31,38 +31,35 @@ export function RouteCard({
   const at = clamp(progress * 100, 0, 100);
   return (
     <div className={cn("text-[13px]", className)} {...props}>
-      <div className="flex items-center gap-2">
-        <span className="font-figure text-xs font-bold">{code}</span>
-        {note && <span className="text-muted-foreground truncate text-xs">{note}</span>}
+      <div className="flex items-center gap-2 text-xs">
+        <span className="font-figure font-semibold">{code}</span>
+        {note && <span className="text-muted-foreground truncate">{note}</span>}
         <Lamp status={status} className="ml-auto text-xs">
           {statusText}
         </Lamp>
       </div>
       <div
-        className="relative my-2.5 h-3.5"
+        className="relative mt-4 mb-3 flex h-3 items-center"
         role="meter"
         aria-label={`${code} progress`}
         aria-valuenow={Math.round(at)}
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-[repeating-linear-gradient(90deg,var(--input)_0_1px,transparent_1px_4%)]" />
-        <div className="bg-input absolute inset-x-0 top-1 h-0.5" />
-        <div className="bg-chart-1 absolute top-1 left-0 h-0.5" style={{ width: `${at}%` }} />
-        <div
-          className="bg-chart-1 ring-card absolute top-0 size-2.5 -translate-x-1/2 rounded-full ring-2"
-          style={{ left: `${at}%` }}
+        <span className="bg-foreground/10 h-1 w-full rounded-full" />
+        <span className="bg-chart-1 absolute h-1 rounded-full" style={{ width: `${at}%` }} />
+        <span
+          className="bg-chart-1 ring-card absolute size-3 -translate-x-1/2 rounded-full ring-2"
+          style={{ left: `clamp(6px, ${at}%, 100% - 6px)` }}
         />
       </div>
       <div className="flex justify-between gap-3">
-        <div className="min-w-0">
-          <div className="truncate font-medium">{from.place}</div>
-          <div className="font-figure text-muted-foreground text-[11px]">{from.time}</div>
-        </div>
-        <div className="min-w-0 text-right">
-          <div className="truncate font-medium">{to.place}</div>
-          <div className="font-figure text-muted-foreground text-[11px]">{to.time}</div>
-        </div>
+        {[from, to].map((stop, i) => (
+          <div key={i} className={cn("min-w-0", i && "text-right")}>
+            <div className="truncate font-medium">{stop.place}</div>
+            <div className="font-figure text-muted-foreground truncate text-xs">{stop.time}</div>
+          </div>
+        ))}
       </div>
     </div>
   );
