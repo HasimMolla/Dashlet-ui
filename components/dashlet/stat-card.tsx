@@ -30,7 +30,7 @@ export interface StatCardProps extends Omit<PanelProps, "title" | "children"> {
   /** "lg" is for the one number that matters most. */
   size?: "md" | "lg";
   status?: Status;
-  /** Show the figure as dots. Use it for one card, not all of them. */
+  /** Puts the figure on a plate that keeps its width, for a number that changes all the time. */
   readout?: boolean;
 }
 
@@ -70,7 +70,7 @@ export function StatCard({
         </div>
       )}
       {(delta !== undefined || compare) && (
-        <div className="text-muted-foreground mt-2.5 flex items-center gap-1.5 text-xs whitespace-nowrap">
+        <div className="text-muted-foreground mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs whitespace-nowrap">
           {delta !== undefined && <Delta value={delta} good={good} suffix={deltaSuffix} />}
           {compare}
         </div>
@@ -99,10 +99,10 @@ export function StatCard({
           {figure}
           {ring !== undefined && (
             <svg viewBox="0 0 40 40" className="ml-auto size-14 shrink-0" aria-hidden>
-              <circle cx={20} cy={20} r={16} className="stroke-foreground/8 fill-none stroke-5" />
+              <circle cx={20} cy={20} r={16} className="stroke-foreground/8 fill-none stroke-4" />
               <path
                 d={arcPath(20, 20, 16, 0, clamp(ring, 0, 100) * 3.6)}
-                className="stroke-chart-1 fill-none stroke-5"
+                className="stroke-chart-1 fill-none stroke-4"
                 strokeLinecap="round"
               />
             </svg>
