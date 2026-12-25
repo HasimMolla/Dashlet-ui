@@ -100,13 +100,13 @@ const week = [
   ([day, now, before]) => ({ day, now, before }) as { day: string; now: number; before: number },
 );
 
-const cards = ["Orders", "Income", "Returns", "Orders per day", "Best sellers"] as const;
+type Card = "Orders" | "Income" | "Returns" | "Orders per day" | "Best sellers";
 
 /** The playground in small: a few of its choices, on a screen that follows at once. */
 export function Studio() {
   const [frame, setFrame] = React.useState(start);
   const [look, setLook] = React.useState<Look>("line");
-  const [picked, setPicked] = React.useState<(typeof cards)[number]>("Orders per day");
+  const [picked, setPicked] = React.useState<Card>("Orders per day");
 
   const changed = Object.entries(frame).filter(([k, v]) => v !== start[k as keyof Frame]);
   const attributes = [
@@ -116,7 +116,7 @@ export function Studio() {
   const code = ["<DashboardShell", ...attributes].join(" ") + ">";
 
   /** A card on the canvas: a click picks it, the way it does in the playground. */
-  const spot = (name: (typeof cards)[number], className: string, card: React.ReactNode) => (
+  const spot = (name: Card, className: string, card: React.ReactNode) => (
     <div
       onClick={() => setPicked(name)}
       className={cn("relative flex min-w-0 cursor-default flex-col *:first:flex-1", className)}
