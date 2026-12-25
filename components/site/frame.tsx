@@ -60,7 +60,7 @@ export function Heading({
       <H
         className={cn(
           "font-display max-w-[17ch] text-[2.1rem] leading-[1.06] font-medium tracking-[-0.035em] text-balance sm:text-5xl",
-          H === "h1" && "text-[2.5rem] tracking-[-0.04em] sm:text-[3.5rem]",
+          H === "h1" && "text-[2.5rem] leading-[1.04] tracking-[-0.04em] sm:text-[3.5rem]",
         )}
       >
         {title}
