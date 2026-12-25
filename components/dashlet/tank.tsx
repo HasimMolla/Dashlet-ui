@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
 import { clamp } from "@/lib/dashlet";
+import { Lamp } from "@/components/dashlet/lamp";
 
 export interface TankProps extends React.ComponentProps<"div"> {
-  /** Printed under the tank and read aloud. */
+  /** Printed under the level and read aloud. */
   label: string;
   value: number;
   max?: number;
@@ -14,7 +15,7 @@ export interface TankProps extends React.ComponentProps<"div"> {
   color?: string;
 }
 
-/** A level you can see at a glance: battery, fuel, water, stock. */
+/** A level that people compare side by side: stock in each depot, fuel, a battery. */
 export function Tank({
   label,
   value,
@@ -26,15 +27,9 @@ export function Tank({
   className,
   ...props
 }: TankProps) {
-  const ink =
-    color ??
-    (value <= criticalBelow
-      ? "var(--critical)"
-      : value <= warnBelow
-        ? "var(--warn)"
-        : "var(--chart-1)");
+  const status = value <= criticalBelow ? "critical" : value <= warnBelow ? "warn" : undefined;
   return (
-    <div className={cn("w-16 text-center text-xs", className)} {...props}>
+    <div className={cn("w-16 text-center", className)} {...props}>
       <div
         role="meter"
         aria-label={label}
@@ -42,21 +37,26 @@ export function Tank({
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuetext={format(value)}
-        className="bg-muted relative h-28 overflow-hidden rounded-lg ring-1 ring-border ring-inset"
+        className="bg-foreground/6 relative h-28 overflow-hidden rounded-md"
       >
         <div
-          className="absolute inset-x-0 bottom-0 border-t-2 border-white/40 transition-[height] duration-700"
-          style={{ height: `${clamp((value / max) * 100, 0, 100)}%`, background: ink }}
+          className="absolute inset-x-0 bottom-0 rounded-t-xs transition-[height] duration-500 motion-reduce:transition-none"
+          style={{
+            height: `${clamp((value / (max || 1)) * 100, 0, 100)}%`,
+            background: color ?? `var(--${status ?? "chart-1"})`,
+          }}
         />
+        {/* A quarter, a half and three quarters. */}
         <div
-          className="absolute inset-y-2 right-0 w-2 bg-[repeating-linear-gradient(0deg,var(--foreground)_0_1px,transparent_1px_12.4%)] opacity-50"
+          className="absolute inset-0 bg-[linear-gradient(var(--card),var(--card)),linear-gradient(var(--card),var(--card)),linear-gradient(var(--card),var(--card))] bg-[size:100%_1px] bg-[position:0_25%,0_50%,0_75%] bg-no-repeat"
           aria-hidden
         />
-        <span className="bg-card/90 font-figure absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 rounded-xs px-1 text-xs font-bold">
-          {format(value)}
-        </span>
       </div>
-      <div className="text-muted-foreground mt-1.5 truncate">{label}</div>
+      <div className="font-display mt-2 flex items-center justify-center gap-1 text-[15px] leading-5 font-medium tracking-tight tabular-nums">
+        {status && <Lamp status={status} className="[&_svg]:size-2.5" />}
+        {format(value)}
+      </div>
+      <div className="text-muted-foreground truncate text-xs">{label}</div>
     </div>
   );
 }
