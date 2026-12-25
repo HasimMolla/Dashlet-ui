@@ -9,11 +9,12 @@ export default function Demo() {
   return (
     <div className="w-full max-w-xs space-y-4">
       <BankCard
-        label="Everyday"
+        label="Travel and expenses"
         holder="Lucia Vega"
         last4="2207"
         expires="08/30"
         balance="$3,418.60"
+        look="indigo"
         frozen={frozen}
       />
       <Switch
