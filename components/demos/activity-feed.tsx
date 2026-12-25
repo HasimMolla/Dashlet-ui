@@ -3,18 +3,23 @@ import { Panel } from "@/components/dashlet/panel";
 
 export default function Demo() {
   return (
-    <Panel className="w-full max-w-md" title="Parcel 88-104">
+    <Panel className="w-full max-w-md" title="Contract C-1042" hint="Harbor Foods">
       <ActivityFeed
         items={[
           {
             time: "14:20",
-            title: "Out for delivery",
-            note: "Arrives before 17:00",
+            title: "Signed by Lucia Vega",
+            note: "24 months, starts on 1 January",
             status: "good",
           },
-          { time: "09:05", title: "Held at customs", note: "Form was missing", status: "warn" },
-          { time: "06:40", title: "Landed in Mumbai" },
-          { time: "Thu", title: "Left Lisbon" },
+          {
+            time: "11:05",
+            title: "Legal asked for a change",
+            note: "Payment within 30 days, was 60",
+            status: "warn",
+          },
+          { time: "09:40", title: "Sent for signature" },
+          { time: "23 Dec", title: "Draft approved by Omar Haddad" },
         ]}
       />
     </Panel>
