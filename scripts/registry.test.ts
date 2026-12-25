@@ -26,7 +26,7 @@ test("shipped files import only what the registry can deliver", () => {
     for (const [, from] of readFileSync(f, "utf8").matchAll(/ from "([^"]+)";$/gm)) {
       const ok =
         from === "react" ||
-        from === "lucide-react" ||
+        from.startsWith("@pikaicons/") ||
         from === "@/lib/utils" ||
         (from.startsWith("@/") && ["ts", "tsx"].some(e => existsSync(`${from.slice(2)}.${e}`)));
       assert.ok(ok, `${f} imports ${from}`);
