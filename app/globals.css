@@ -1,131 +1,621 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: var(--font-body, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-title, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+  --font-figure: var(--font-body, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+  --font-figure--font-feature-settings: "tnum";
+  --font-mono: var(--font-code, ui-monospace), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-heading: var(--font-heading);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--critical);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-tray: var(--tray);
+  --color-soft: var(--soft);
+  --color-good: var(--good);
+  --color-good-text: var(--good-text);
+  --color-warn: var(--warn);
+  --color-warn-text: var(--warn-text);
+  --color-critical: var(--critical);
+  --color-critical-text: var(--critical-text);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --radius-xs: calc(var(--radius) * 0.35);
+  --radius-sm: calc(var(--radius) * 0.55);
+  --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.9);
+  --shadow-raised:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 1px 1px rgb(0 0 0 / 0.04),
+    0 2px 4px -1px rgb(0 0 0 / 0.07);
+  --shadow-float:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent),
+    0 4px 10px -3px rgb(0 0 0 / 0.1), 0 18px 44px -14px rgb(0 0 0 / 0.24);
+  --animate-sweep: sweep 1.6s linear infinite;
+  --animate-ticker: ticker 40s linear infinite;
+  @keyframes sweep {
+    from {
+      mask-position: 150% 0;
+    }
+    to {
+      mask-position: -50% 0;
+    }
+  }
+  @keyframes ticker {
+    to {
+      translate: -50%;
+    }
+  }
 }
 
-:root {
-  --radius: 0.5rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.705 0.213 47.604);
-  --primary-foreground: oklch(0.98 0.016 73.684);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.213 47.604);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.705 0.213 47.604);
-  --sidebar-primary-foreground: oklch(0.98 0.016 73.684);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.705 0.213 47.604);
+/* The surface of a primary button: lit from above, with a bright upper edge and a dark
+   ring. It mixes its tones from the theme colour, or from --key if you set that. */
+@utility key {
+  --key-top: color-mix(in oklab, var(--key, var(--primary)), white 11%);
+  --key-low: color-mix(in oklab, var(--key, var(--primary)), black 5%);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.13), transparent 52%) padding-box,
+    linear-gradient(var(--key-top), var(--key-low)) padding-box,
+    linear-gradient(
+        color-mix(in oklab, var(--key-top), white 36%),
+        var(--key-top),
+        color-mix(in oklab, var(--key-low), black 12%)
+      )
+      border-box;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--key-low), black 24%),
+    inset 0 -3px 6px -3px rgb(0 0 0 / 0.2),
+    0 1px 1px color-mix(in oklab, var(--key-low) 18%, transparent),
+    0 2px 5px color-mix(in oklab, var(--key-low) 26%, transparent);
 }
 
+/* Patterns for quiet areas: a dot grid, square paper and diagonal lines. */
+@utility bg-dots {
+  background-image: radial-gradient(circle, var(--input) 0.9px, transparent 1.2px);
+  background-size: 14px 14px;
+}
+@utility bg-squares {
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+}
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(-45deg, var(--border) 0 1px, transparent 1px 7px);
+}
+
+/* Every colour has a light and a dark value. The nearest .light or .dark above an
+   element decides which one it gets, so both can be on one page. */
+:root,
+.light {
+  color-scheme: light;
+}
 .dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: #4871FF;
-  --primary-foreground: oklch(0.98 0.016 73.684);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.646 0.222 41.116);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.646 0.222 41.116);
-  --sidebar-primary-foreground: oklch(0.98 0.016 73.684);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.646 0.222 41.116);
+  color-scheme: dark;
+}
+
+/* Data hues. Each chart order below is tested for colour blindness on both
+   backgrounds. Keep the order if you change a value. */
+:root,
+.light,
+.dark {
+  --blue: light-dark(oklch(0.565 0.2 258), oklch(0.63 0.18 258));
+  --teal: light-dark(oklch(0.6 0.12 186), oklch(0.68 0.12 184));
+  --orange: light-dark(oklch(0.66 0.165 48), oklch(0.66 0.16 48));
+  --violet: light-dark(oklch(0.5 0.19 285), oklch(0.6 0.17 288));
+  --rose: light-dark(oklch(0.64 0.2 2), oklch(0.62 0.2 2));
+  --gold: light-dark(oklch(0.77 0.155 85), oklch(0.7 0.14 85));
+  --green: light-dark(oklch(0.56 0.14 142), oklch(0.55 0.14 142));
+}
+
+/* Colours. --hue and --tint colour the surfaces, --vivid and --light the buttons. */
+:root,
+[data-color] {
+  --hue: 258;
+  --tint: 1;
+  --vivid: 0.205;
+  --light: 0.56;
+  --light-dark: 0.57;
+  --on-dark: 0.99;
+  --chart-1: var(--blue);
+  --chart-2: var(--teal);
+  --chart-3: var(--gold);
+  --chart-4: var(--rose);
+  --chart-5: var(--violet);
+  --chart-6: var(--orange);
+}
+[data-color="violet"] {
+  --hue: 285;
+  --vivid: 0.2;
+  --light: 0.53;
+  --chart-1: var(--violet);
+  --chart-5: var(--blue);
+}
+[data-color="teal"] {
+  --hue: 186;
+  --vivid: 0.095;
+  --light: 0.51;
+  --light-dark: 0.52;
+  --chart-1: var(--teal);
+  --chart-2: var(--gold);
+  --chart-3: var(--blue);
+  --chart-4: var(--orange);
+  --chart-6: var(--rose);
+}
+[data-color="green"] {
+  --hue: 148;
+  --vivid: 0.13;
+  --light: 0.51;
+  --light-dark: 0.52;
+  --chart-1: var(--green);
+  --chart-2: var(--blue);
+  --chart-4: var(--teal);
+  --chart-6: var(--rose);
+}
+[data-color="orange"] {
+  --hue: 44;
+  --vivid: 0.165;
+  --light: 0.56;
+  --light-dark: 0.56;
+  --chart-1: var(--orange);
+  --chart-2: var(--blue);
+  --chart-3: var(--teal);
+  --chart-4: var(--gold);
+  --chart-6: var(--rose);
+}
+[data-color="rose"] {
+  --hue: 8;
+  --vivid: 0.195;
+  --light: 0.55;
+  --light-dark: 0.56;
+  --chart-1: var(--rose);
+  --chart-2: var(--blue);
+  --chart-4: var(--teal);
+}
+[data-color="ink"] {
+  --tint: 0.35;
+  --vivid: 0.012;
+  --light: 0.24;
+  --light-dark: 0.95;
+  --on-dark: 0.17;
+  --chart-1: var(--primary);
+  --chart-2: var(--blue);
+  --chart-4: var(--teal);
+}
+
+:root,
+.light,
+.dark,
+[data-color] {
+  --background: light-dark(oklch(1 0 0), oklch(0.145 calc(0.008 * var(--tint)) var(--hue)));
+  --foreground: light-dark(
+    oklch(0.19 calc(0.014 * var(--tint)) var(--hue)),
+    oklch(0.955 calc(0.006 * var(--tint)) var(--hue))
+  );
+  --card: light-dark(oklch(1 0 0), oklch(0.18 calc(0.01 * var(--tint)) var(--hue)));
+  --tray: light-dark(
+    oklch(0.975 calc(0.003 * var(--tint)) var(--hue)),
+    oklch(0.212 calc(0.012 * var(--tint)) var(--hue))
+  );
+  --soft: light-dark(
+    oklch(0.964 calc(0.021 * var(--tint)) var(--hue)),
+    oklch(0.232 calc(0.04 * var(--tint)) var(--hue))
+  );
+  --muted: light-dark(
+    oklch(0.968 calc(0.003 * var(--tint)) var(--hue)),
+    oklch(0.215 calc(0.012 * var(--tint)) var(--hue))
+  );
+  --muted-foreground: light-dark(
+    oklch(0.49 calc(0.02 * var(--tint)) var(--hue)),
+    oklch(0.72 calc(0.016 * var(--tint)) var(--hue))
+  );
+  --accent: light-dark(
+    oklch(0.952 calc(0.012 * var(--tint)) var(--hue)),
+    oklch(0.262 calc(0.02 * var(--tint)) var(--hue))
+  );
+  --primary: light-dark(
+    oklch(var(--light) var(--vivid) var(--hue)),
+    oklch(var(--light-dark) var(--vivid) var(--hue))
+  );
+  --primary-foreground: light-dark(oklch(0.99 0 0), oklch(var(--on-dark) 0 0));
+  --primary-text: light-dark(
+    oklch(calc(var(--light) - 0.04) var(--vivid) var(--hue)),
+    oklch(0.77 min(var(--vivid), 0.13) var(--hue))
+  );
+  --border: light-dark(
+    oklch(0.926 calc(0.005 * var(--tint)) var(--hue)),
+    oklch(0.272 calc(0.012 * var(--tint)) var(--hue))
+  );
+  --input: light-dark(
+    oklch(0.855 calc(0.01 * var(--tint)) var(--hue)),
+    oklch(0.345 calc(0.016 * var(--tint)) var(--hue))
+  );
+  --ring: light-dark(oklch(0.6 var(--vivid) var(--hue)), oklch(0.68 var(--vivid) var(--hue)));
+  --good: light-dark(oklch(0.62 0.16 150), oklch(0.74 0.16 152));
+  --good-text: light-dark(oklch(0.47 0.125 150), oklch(0.74 0.16 152));
+  --warn: light-dark(oklch(0.77 0.16 75), oklch(0.82 0.155 78));
+  --warn-text: light-dark(oklch(0.49 0.11 65), oklch(0.82 0.155 78));
+  --critical: light-dark(oklch(0.59 0.21 25), oklch(0.7 0.18 24));
+  --critical-text: light-dark(oklch(0.51 0.195 25), oklch(0.72 0.17 24));
+}
+
+/* Corners. Every radius is a share of this one. */
+:root {
+  --radius: 12px;
+}
+[data-corner="square"] {
+  --radius: 2px;
+}
+[data-corner="small"] {
+  --radius: 7px;
+}
+[data-corner="round"] {
+  --radius: 18px;
+}
+
+/* Fonts. Load the ones you want and switch with data-font. */
+:root,
+[data-font] {
+  --font-body: var(--font-funnel-sans);
+  --font-title: var(--font-funnel-display);
+  --font-code: var(--font-geist-mono);
+}
+[data-font="instrument"] {
+  --font-body: var(--font-instrument-sans);
+  --font-title: var(--font-instrument-sans);
+}
+[data-font="onest"] {
+  --font-body: var(--font-onest);
+  --font-title: var(--font-onest);
+}
+[data-font="figtree"] {
+  --font-body: var(--font-figtree);
+  --font-title: var(--font-figtree);
+}
+[data-font="geist"] {
+  --font-body: var(--font-geist);
+  --font-title: var(--font-geist);
+}
+[data-font="bricolage"] {
+  --font-body: var(--font-hanken);
+  --font-title: var(--font-bricolage);
+}
+[data-font="editorial"] {
+  --font-body: var(--font-instrument-sans);
+  --font-title: var(--font-instrument-serif);
+}
+[data-font="mono"] {
+  --font-body: var(--font-geist-mono);
+  --font-title: var(--font-geist-mono);
+}
+
+/* Card styles. data-cards on a wrapper sets every panel inside, data-look on one panel only that one. */
+@layer components {
+  [data-cards],
+  [data-look] {
+    --panel-fill: initial;
+    --panel-line: initial;
+    --panel-round: initial;
+    --panel-shadow: initial;
+    --panel-frame: initial;
+    --panel-head: initial;
+    --panel-rule: initial;
+    --panel-pad: initial;
+    --panel-face: initial;
+    --panel-face-round: initial;
+    --panel-face-shadow: initial;
+    --panel-mark: initial;
+    --panel-notch: initial;
+  }
+  [data-cards="tray"],
+  [data-look="tray"] {
+    --panel-fill: var(--tray);
+    --panel-line: 0 solid;
+    --panel-round: calc(var(--radius) + 4px);
+    --panel-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 5%, transparent);
+    --panel-frame: 4px;
+    --panel-head: 0.25rem 0.375rem 0.375rem 0.75rem;
+    --panel-pad: 1rem;
+    --panel-face: var(--card);
+    --panel-face-round: var(--radius);
+    --panel-face-shadow:
+      0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 1px 3px rgb(0 0 0 / 0.07);
+  }
+  [data-cards="bare"],
+  [data-look="bare"] {
+    --panel-fill: transparent;
+    --panel-line: 0 solid;
+    --panel-round: 0px;
+    --panel-shadow: inset 0 1px 0 var(--foreground);
+    --panel-head: 0.625rem 0 0;
+    --panel-pad: 0.875rem 0 1rem;
+  }
+  [data-cards="dashed"],
+  [data-look="dashed"] {
+    --panel-fill: transparent;
+    --panel-line: 1px dashed var(--input);
+    --panel-round: 0px;
+    --panel-shadow: none;
+    --panel-mark: "";
+  }
+  [data-cards="dotted"],
+  [data-look="dotted"] {
+    --panel-fill: transparent;
+    --panel-line: 2px dotted var(--input);
+    --panel-rule: 2px dotted var(--input);
+    --panel-round: calc(var(--radius) * 1.3);
+    --panel-shadow: none;
+    --panel-head: 0.375rem 0.625rem 0.375rem 1rem;
+    --panel-pad: 1rem;
+  }
+  [data-cards="ticket"],
+  [data-look="ticket"] {
+    --panel-rule: 1px dashed var(--input);
+    --panel-head: 0.25rem 0.75rem 0.25rem 1.125rem;
+    --panel-pad: 1rem 1.125rem;
+    --panel-notch: "";
+  }
+  [data-cards="tint"],
+  [data-look="tint"] {
+    --panel-fill: var(--soft);
+    --panel-line: 0 solid;
+    --panel-round: calc(var(--radius) * 1.7);
+    --panel-shadow: none;
+    --panel-head: 0.75rem 0.875rem 0 1.25rem;
+    --panel-pad: 0.875rem 1.25rem 1.25rem;
+  }
+  [data-cards="cell"],
+  [data-look="cell"] {
+    --panel-line: 0 solid;
+    --panel-round: 0px;
+    --panel-shadow: 0 0 0 1px var(--border);
+    --panel-head: 0.25rem 0.375rem 0.25rem 0.75rem;
+    --panel-rule: 1px solid var(--border);
+    --panel-pad: 0.75rem;
+  }
+  [data-cards="paper"],
+  [data-look="paper"] {
+    --panel-line: 0 solid;
+    --panel-round: 3px;
+    --panel-shadow:
+      0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent),
+      0 12px 28px -18px rgb(0 0 0 / 0.3);
+    --panel-rule: 3px double var(--foreground);
+    --panel-head: 0.5rem 0.5rem 0.375rem 0;
+    --panel-frame: 0.5rem 1.25rem;
+    --panel-pad: 0.875rem 0 0.75rem;
+  }
+  [data-cards="folder"],
+  [data-look="folder"] {
+    --panel-fill: transparent;
+    --panel-line: 0 solid;
+    --panel-round: 0px;
+    --panel-shadow: none;
+    --panel-head: 0;
+    --panel-pad: 1rem;
+    --panel-face: var(--card);
+    --panel-face-round: 0 var(--radius) var(--radius) var(--radius);
+    --panel-face-shadow: 0 0 0 1px var(--border), 0 1px 3px rgb(0 0 0 / 0.05);
+  }
+  [data-cards="corner"],
+  [data-look="corner"] {
+    --panel-fill: transparent;
+    --panel-line: 0 solid;
+    --panel-round: 0px;
+    --panel-shadow: none;
+    --panel-mark: "";
+    --panel-pad: 0.75rem 1rem 1rem;
+  }
+  /* One loud card per screen. The colours are swapped inside it, so anything fits. */
+  [data-look="solid"] {
+    --panel-fill: linear-gradient(
+      165deg,
+      color-mix(in oklab, var(--primary), white 14%),
+      var(--primary) 70%
+    );
+    --panel-line: 0 solid;
+    --panel-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  }
+  [data-look="solid"] > *,
+  [data-nav="solid"] > * {
+    --foreground: var(--primary-foreground);
+    --muted-foreground: color-mix(in oklab, var(--primary-foreground) 82%, transparent);
+    --primary-text: var(--primary-foreground);
+    --good-text: var(--primary-foreground);
+    --critical-text: var(--primary-foreground);
+    --warn-text: var(--primary-foreground);
+    --border: color-mix(in oklab, var(--primary-foreground) 24%, transparent);
+    --input: color-mix(in oklab, var(--primary-foreground) 40%, transparent);
+    --muted: color-mix(in oklab, var(--primary-foreground) 14%, transparent);
+    --chart-1: var(--primary-foreground);
+    color: var(--foreground);
+  }
+
+  [data-panel] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--panel-frame, 0px);
+    border: var(--panel-line, 1px solid var(--border));
+    border-radius: var(--panel-round, var(--radius));
+    background: var(--panel-fill, var(--card));
+    box-shadow: var(--panel-shadow, 0 1px 2px rgb(0 0 0 / 0.04));
+    --panel-inner: calc(var(--panel-round, var(--radius)) - 1px);
+  }
+  [data-panel-head] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: var(--panel-head, 0.5rem 0.625rem 0 1rem);
+    border-bottom: var(--panel-rule, 0 solid);
+  }
+  [data-panel-title] {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  [data-panel-body] {
+    flex: 1;
+    min-width: 0;
+    padding: var(--panel-pad, 0.75rem 1rem 1rem);
+    border-radius: var(--panel-face-round, 0 0 var(--panel-inner) var(--panel-inner));
+    background: var(--panel-face, none);
+    box-shadow: var(--panel-face-shadow, none);
+  }
+  [data-panel-body]:not([data-flush]):first-child {
+    padding-top: 1rem;
+  }
+  [data-panel-body][data-flush]:first-child {
+    border-radius: var(--panel-face-round, var(--panel-inner));
+  }
+  [data-panel-body]:not(:last-child) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  [data-panel-body][data-flush] {
+    overflow: hidden;
+    padding: 0;
+  }
+  [data-panel-foot] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+  }
+
+  /* dashed: a small cross on every corner */
+  :is([data-cards="dashed"], [data-look="dashed"]) {
+    --panel-art:
+      linear-gradient(var(--foreground) 0 0) 0 4px / 9px 1px,
+      linear-gradient(var(--foreground) 0 0) 4px 0 / 1px 9px,
+      linear-gradient(var(--foreground) 0 0) 100% 4px / 9px 1px,
+      linear-gradient(var(--foreground) 0 0) calc(100% - 4px) 0 / 1px 9px,
+      linear-gradient(var(--foreground) 0 0) 0 calc(100% - 4px) / 9px 1px,
+      linear-gradient(var(--foreground) 0 0) 4px 100% / 1px 9px,
+      linear-gradient(var(--foreground) 0 0) 100% calc(100% - 4px) / 9px 1px,
+      linear-gradient(var(--foreground) 0 0) calc(100% - 4px) 100% / 1px 9px;
+    --panel-art-inset: -5px;
+  }
+  /* corner: only the four corners of a frame */
+  :is([data-cards="corner"], [data-look="corner"]) {
+    --panel-art:
+      linear-gradient(var(--primary-text) 0 0) 0 0 / 12px 1.5px,
+      linear-gradient(var(--primary-text) 0 0) 0 0 / 1.5px 12px,
+      linear-gradient(var(--primary-text) 0 0) 100% 0 / 12px 1.5px,
+      linear-gradient(var(--primary-text) 0 0) 100% 0 / 1.5px 12px,
+      linear-gradient(var(--primary-text) 0 0) 0 100% / 12px 1.5px,
+      linear-gradient(var(--primary-text) 0 0) 0 100% / 1.5px 12px,
+      linear-gradient(var(--primary-text) 0 0) 100% 100% / 12px 1.5px,
+      linear-gradient(var(--primary-text) 0 0) 100% 100% / 1.5px 12px;
+    --panel-art-inset: 0px;
+  }
+  [data-panel]::before {
+    content: var(--panel-mark, none);
+    position: absolute;
+    inset: var(--panel-art-inset, 0px);
+    background: var(--panel-art, none);
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  /* ticket: a half circle cut from both sides, where the dashed line ends */
+  [data-panel-head]::before,
+  [data-panel-head]::after {
+    content: var(--panel-notch, none);
+    position: absolute;
+    top: 2rem;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--canvas, var(--background));
+  }
+  [data-panel-head]::before {
+    left: calc(-0.5rem - 1px);
+    clip-path: inset(0 0 0 50%);
+  }
+  [data-panel-head]::after {
+    right: calc(-0.5rem - 1px);
+    clip-path: inset(0 50% 0 0);
+  }
+
+  /* folder: the title is a tab on top of the card */
+  :is([data-cards="folder"] [data-panel]:not([data-look]), [data-look="folder"])
+    > [data-panel-head]
+    > [data-panel-title] {
+    z-index: 1;
+    align-self: end;
+    padding: 0.4rem 0.875rem 0.5rem;
+    border-radius: calc(var(--radius) * 0.7) calc(var(--radius) * 0.7) 0 0;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 2px 0 var(--card);
+  }
+  :is([data-cards="paper"] [data-panel]:not([data-look]), [data-look="paper"]) h3 {
+    font-family: var(--font-title, inherit);
+    font-size: 1.0625rem;
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
-  body {
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
+  }
+  html {
+    @apply scroll-smooth motion-reduce:scroll-auto;
+  }
+  body,
+  [data-color] {
     @apply bg-background text-foreground;
   }
-}
-
-.scrollbar-hide {
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
-  scrollbar-width: none; /* Firefox */
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none; /* Safari and Chrome */
+  [data-font] {
+    @apply font-sans;
+  }
+  h1,
+  h2 {
+    @apply font-display;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :root:has(dialog:modal) {
+    overflow: hidden;
+  }
 }
