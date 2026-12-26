@@ -53,7 +53,7 @@ export function Heading({
   return (
     <div
       className={cn(
-        "grid items-end gap-x-16 gap-y-5 px-4 pt-20 pb-10 sm:px-10 sm:pt-28 sm:pb-14 lg:grid-cols-[1.25fr_1fr]",
+        "come grid items-end gap-x-16 gap-y-5 px-4 pt-20 pb-10 sm:px-10 sm:pt-28 sm:pb-14 lg:grid-cols-[1.25fr_1fr]",
         className,
       )}
     >
