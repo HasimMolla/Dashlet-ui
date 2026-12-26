@@ -3,7 +3,6 @@
 import * as React from "react";
 import { money, moneyShort, number, sum } from "@/lib/dashlet";
 import { cn } from "@/lib/utils";
-import { Avatar } from "@/components/dashlet/avatar";
 import { BarList } from "@/components/dashlet/bar-list";
 import { Button } from "@/components/dashlet/button";
 import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
@@ -11,6 +10,7 @@ import { Lamp } from "@/components/dashlet/lamp";
 import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
 import { WaterfallChart } from "@/components/dashlet/waterfall-chart";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* This period, the one before it and the budget, in thousands of dollars. */
 type Figures = [now: number, before: number, budget: number];
@@ -122,6 +122,11 @@ function Row({ label, note, figures: [now, before, budget], kind }: RowProps) {
 }
 
 export default function Accounting({ className, ...props }: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Omar Haddad",
+    email: "omar@tally.example",
+    company: "Tally",
+  });
   const [period, setPeriod] = React.useState<Period>("Month");
   const [signed, setSigned] = React.useState<string[]>([]);
   const [closed, setClosed] = React.useState(false);
@@ -147,7 +152,7 @@ export default function Accounting({ className, ...props }: DashboardProps) {
       className={cn("bg-tray dark:bg-background", className)}
       mainClassName="@5xl:px-10 @5xl:pb-14"
       brand={<span className="font-display text-2xl/6">Tally</span>}
-      nav={[
+      nav={pages.nav({}, [
         {
           items: [
             { label: "Results", icon: null, active: true },
@@ -158,8 +163,8 @@ export default function Accounting({ className, ...props }: DashboardProps) {
             { label: "Payroll", icon: null },
           ],
         },
-      ]}
-      account={<Avatar name="Omar Haddad" />}
+      ])}
+      {...pages.frame}
       {...props}
     >
       <div className="mx-auto max-w-[82rem]">
