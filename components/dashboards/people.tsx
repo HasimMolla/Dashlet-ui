@@ -18,11 +18,12 @@ import { Avatar } from "@/components/dashlet/avatar";
 import { Badge } from "@/components/dashlet/badge";
 import { BarChart } from "@/components/dashlet/bar-chart";
 import { Button } from "@/components/dashlet/button";
-import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
 import { Lamp } from "@/components/dashlet/lamp";
 import { Panel } from "@/components/dashlet/panel";
 import { Progress } from "@/components/dashlet/progress";
 import { TimelineChart } from "@/components/dashlet/timeline-chart";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* People who joined and left in each month of 2026. The year began with 134. */
 const START = 134;
@@ -102,6 +103,12 @@ const Figure = ({
 );
 
 export default function People(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Lena Fox",
+    email: "lena@fernway.example",
+    company: "Fernway",
+    detail: "People team",
+  });
   const [answers, setAnswers] = React.useState<Record<string, "Approved" | "Declined" | undefined>>(
     {},
   );
@@ -138,7 +145,7 @@ export default function People(props: DashboardProps) {
           Fernway
         </>
       }
-      nav={[
+      nav={pages.nav({ Settings: "settings" }, [
         {
           items: (
             [
@@ -157,8 +164,8 @@ export default function People(props: DashboardProps) {
             active: label === "Overview",
           })),
         },
-      ]}
-      account={<Account name="Lena Fox" detail="People team" />}
+      ])}
+      {...pages.frame}
       title="People"
       description="Friday 25 December 2026"
       {...props}
