@@ -16,7 +16,7 @@ import { clamp, money, number, percent, sum, type Status } from "@/lib/dashlet";
 import { AreaChart } from "@/components/dashlet/area-chart";
 import { BarChart } from "@/components/dashlet/bar-chart";
 import { Button } from "@/components/dashlet/button";
-import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
 import { DataTable, type Column } from "@/components/dashlet/data-table";
 import { GoalCard } from "@/components/dashlet/goal-card";
 import { Lamp } from "@/components/dashlet/lamp";
@@ -26,6 +26,7 @@ import { Progress } from "@/components/dashlet/progress";
 import { QuotaCard } from "@/components/dashlet/quota-card";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Slider } from "@/components/dashlet/slider";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* Kilowatts at full sun, at full wind and at full load, then the most each site may draw from the grid. */
 const plants = [
@@ -139,6 +140,12 @@ const sources = [
 ];
 
 export default function Energy(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Sana Malik",
+    email: "sana@karoo.example",
+    company: "Karoo Foods Energy",
+    detail: "Energy manager",
+  });
   const [site, setSite] = React.useState<string | null>(null);
   const [handled, setHandled] = React.useState<string[]>([]);
   const [limit, setLimit] = React.useState(8);
@@ -200,7 +207,7 @@ export default function Energy(props: DashboardProps) {
           Karoo Foods Energy
         </>
       }
-      nav={[
+      nav={pages.nav({ Settings: "settings" }, [
         {
           items: [
             { label: "Today", icon: <PikaIcon icon={SunIcon} />, active: true },
@@ -221,8 +228,8 @@ export default function Energy(props: DashboardProps) {
             { label: "Settings", icon: <PikaIcon icon={Settings01Icon} /> },
           ],
         },
-      ]}
-      account={<Account name="Sana Malik" detail="Energy manager" />}
+      ])}
+      {...pages.frame}
       title="Energy today"
       description="Five sites in the Western Cape. Friday 25 December, 14:00."
       {...props}
