@@ -16,11 +16,12 @@ import { Badge } from "@/components/dashlet/badge";
 import { BarChart } from "@/components/dashlet/bar-chart";
 import { BarList } from "@/components/dashlet/bar-list";
 import { Checkbox } from "@/components/dashlet/checkbox";
-import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
 import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
 import { SlotGrid } from "@/components/dashlet/slot-grid";
 import { TimelineChart } from "@/components/dashlet/timeline-chart";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* Every booking from Wednesday 23 December: room, guest, first night, day of departure, rate, where it was made.
    Days count from 23 December, so today is 2. */
@@ -114,6 +115,12 @@ function Guests({
 }
 
 export default function Hotel(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Ines Duarte",
+    email: "ines@marenne.example",
+    company: "Hotel Marenne",
+    detail: "Front desk, until 22:00",
+  });
   const [floor, setFloor] = React.useState(floors[0]);
   const [arrived, setArrived] = React.useState([104]);
   const [left, setLeft] = React.useState([101, 105]);
@@ -163,7 +170,7 @@ export default function Hotel(props: DashboardProps) {
           Hotel Marenne
         </>
       }
-      nav={[
+      nav={pages.nav({ Settings: "settings" }, [
         {
           items: (
             [
@@ -184,8 +191,8 @@ export default function Hotel(props: DashboardProps) {
                 : 0,
           })),
         },
-      ]}
-      account={<Account name="Ines Duarte" detail="Front desk, until 22:00" />}
+      ])}
+      {...pages.frame}
       title="Front desk"
       description="Friday 25 December, 14:12"
       {...props}
