@@ -5,7 +5,7 @@ import { Workspace } from "@/components/site/playground/workspace";
 export const metadata: Metadata = {
   title: "Playground",
   description:
-    "Put a dashboard together from live parts, change its numbers, colours and fonts, run it, and copy the code.",
+    "Design a whole dashboard from live cards: layout, navigation, colours, numbers. Then take the code.",
 };
 
 export default function PlaygroundPage() {
