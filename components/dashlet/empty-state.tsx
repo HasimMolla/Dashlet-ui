@@ -1,10 +1,13 @@
+import { PikaIcon } from "@pikaicons/react";
+import { AlertTriangleIcon, FolderIcon, SearchBigIcon } from "@pikaicons/core-free";
 import { cn } from "@/lib/utils";
-import { Mascot, type Mood } from "@/components/dashlet/mascot";
+
+const icons = { sleep: FolderIcon, lost: SearchBigIcon, alert: AlertTriangleIcon };
 
 export interface EmptyStateProps extends Omit<React.ComponentProps<"div">, "title"> {
   title: React.ReactNode;
-  /** Dash's mood: "sleep" for nothing yet, "lost" for no match, "alert" for a failure. */
-  mood?: Mood;
+  /** Why it is empty: "sleep" for nothing yet, "lost" for no match, "alert" for a failure. */
+  mood?: keyof typeof icons;
   /** The way out: usually one button. */
   action?: React.ReactNode;
 }
@@ -26,7 +29,9 @@ export function EmptyState({
       )}
       {...props}
     >
-      <Mascot mood={mood} className="mb-3 w-24" />
+      <span className="bg-card text-muted-foreground shadow-raised mb-3 grid size-10 place-items-center rounded-lg">
+        <PikaIcon icon={icons[mood]} size={18} aria-hidden />
+      </span>
       <p className="text-sm font-medium">{title}</p>
       {children && <p className="text-muted-foreground max-w-xs text-pretty">{children}</p>}
       {action && <div className="mt-3 flex gap-2">{action}</div>}
