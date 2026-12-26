@@ -6,6 +6,7 @@ export const questions: Record<(typeof dashboards)[number]["slug"], string[]> = 
   crm: ["Who needs an answer from us?", "What changed this week?", "What is on offer?"],
   erp: ["What waits for my decision?", "Where are orders stuck?", "Can we pay for it?"],
   assistant: ["How did last week go?", "Which shops sell less?", "How was this worked out?"],
+  settings: ["What do we pay each month?", "Who has access?", "Which messages reach me, and how?"],
   banking: ["How much do I have left?", "Where did the money go?", "How full is the holiday pot?"],
   trading: [
     "What is the price right now?",

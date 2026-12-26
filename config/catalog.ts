@@ -69,6 +69,7 @@ export const catalog = [
       "log-table",
       "board",
       "slot-grid",
+      "month-calendar",
       "org-chart",
       "departure-board",
       "thread",
@@ -82,6 +83,8 @@ export const catalog = [
       "agent-run",
       "approval-card",
       "composer",
+      "thinking",
+      "image-loader",
       "answer-card",
       "trace-chart",
       "eval-table",
@@ -110,6 +113,19 @@ export const catalog = [
       "settings-list",
       "sign-in-card",
       "workspace-menu",
+    ],
+  },
+  {
+    group: "Pages",
+    about:
+      "Whole pages for every dashboard: account, settings, billing, notifications, support, chat.",
+    items: [
+      "account-page",
+      "settings-page",
+      "billing-page",
+      "notifications-page",
+      "support-page",
+      "chat-page",
     ],
   },
   {
@@ -161,6 +177,7 @@ export const catalog = [
     about: "The frame of a screen, ways to move through it, and the site around it.",
     items: [
       "dashboard-shell",
+      "workspace-pages",
       "page-bar",
       "breadcrumbs",
       "pagination",
@@ -207,6 +224,7 @@ const names: Partial<Record<ComponentName, string>> = {
   "key-list": "API keys",
   "mascot-run": "Running mascot",
   "org-chart": "Org chart",
+  "chat-page": "AI chat page",
 };
 export const titleOf = (slug: string) =>
   names[slug as ComponentName] ?? slug[0].toUpperCase() + slug.slice(1).replaceAll("-", " ");
@@ -287,6 +305,13 @@ export const dashboards = [
     area: "Business",
     color: "green",
     about: "Ask in plain words, check how the answer was worked out, and pin it to a report.",
+  },
+  {
+    slug: "settings",
+    title: "Settings",
+    area: "Business",
+    color: "blue",
+    about: "Billing, people, company, integrations, notifications and account of any product.",
   },
   {
     slug: "banking",

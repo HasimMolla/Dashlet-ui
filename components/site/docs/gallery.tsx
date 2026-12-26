@@ -72,6 +72,7 @@ const wall: Record<ComponentName, [columns: number, height: number]> = {
   "departure-board": [12, 260],
   "cohort-table": [6, 290],
   "slot-grid": [6, 300],
+  "month-calendar": [12, 560],
   board: [7, 300],
   thread: [5, 350],
   "org-chart": [6, 270],
@@ -117,6 +118,8 @@ const wall: Record<ComponentName, [columns: number, height: number]> = {
   "answer-card": [7, 430],
   "trace-chart": [12, 420],
   "eval-table": [12, 430],
+  thinking: [6, 380],
+  "image-loader": [6, 380],
   "agent-roster": [12, 430],
   "change-card": [7, 420],
   "question-card": [5, 420],
@@ -139,6 +142,13 @@ const wall: Record<ComponentName, [columns: number, height: number]> = {
   "integration-card": [8, 380],
   "workspace-menu": [4, 380],
 
+  "account-page": [6, 460],
+  "settings-page": [6, 460],
+  "billing-page": [7, 460],
+  "support-page": [5, 460],
+  "notifications-page": [5, 460],
+  "chat-page": [7, 460],
+
   textarea: [5, 230],
   "number-field": [5, 230],
   "multi-select": [6, 260],
@@ -151,13 +161,14 @@ const wall: Record<ComponentName, [columns: number, height: number]> = {
   breadcrumbs: [6, 200],
   pagination: [6, 330],
   drawer: [6, 330],
+  "workspace-pages": [12, 460],
 };
 const order = Object.keys(wall) as ComponentName[];
 
 export function Gallery() {
   return (
     <DocPage
-      crumbs={[["Docs", "/docs"], ["Components"]]}
+      crumbs={[["Components"]]}
       title="Components"
       about={`${components.length} parts for dashboards, drawn live with sample data. Open one for its code, its props and the command that adds it.`}
     >

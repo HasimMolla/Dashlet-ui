@@ -10,6 +10,7 @@ import {
   BurgerMenuThreeIcon,
   ChatIcon,
   ChevronDownIcon,
+  FileIcon,
   GraphBarLineIcon,
   GridDashboard02Icon,
   LayerOneIcon,
@@ -38,12 +39,13 @@ const icons: Record<(typeof catalog)[number]["group"], IconSvgElement> = {
   "AI agents": BotIcon,
   "Generated answers": ChatIcon,
   Admin: UserIcon,
+  Pages: FileIcon,
   Controls: ToggleOnIcon,
   Feedback: NotificationBellOnIcon,
   Layout: SidebarMenuIcon,
   Basics: LayerOneIcon,
 };
-const fresh = ["AI agents", "Generated answers", "Admin"];
+const fresh = ["AI agents", "Generated answers", "Admin", "Pages"];
 const groups: Group[] = [
   { name: "Guides", icon: BookmarkIcon, links: guides },
   ...catalog.map(g => ({
