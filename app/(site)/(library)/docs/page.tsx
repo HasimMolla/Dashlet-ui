@@ -191,7 +191,7 @@ const fromPlayground = (
 export default function Installation() {
   return (
     <DocPage
-      crumbs={[["Docs", "/docs"], ["Installation"]]}
+      crumbs={[["Components", "/components"], ["Installation"]]}
       title="Installation"
       about={`${site.name} is copied into your project as source files. There is no package to keep up to date, and every file is yours to change.`}
       toc={[

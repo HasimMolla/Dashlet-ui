@@ -146,7 +146,7 @@ export default function Skill() {
               key={r.title}
               className="bg-tray ring-foreground/6 flex min-w-0 flex-col rounded-2xl p-1.5 ring-1 ring-inset"
             >
-              <div className="bg-background bg-dots shadow-raised grid h-64 content-center rounded-xl p-4">
+              <div className="bg-background pixels shadow-raised grid h-64 content-center rounded-xl p-4 [--fade-at:120%]">
                 {r.show}
               </div>
               <div className="px-3.5 pt-4 pb-3.5">

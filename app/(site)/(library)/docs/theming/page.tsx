@@ -28,7 +28,7 @@ const mono = "font-mono text-[12.5px]";
 export default function Theming() {
   return (
     <DocPage
-      crumbs={[["Docs", "/docs"], ["Theming"]]}
+      crumbs={[["Components", "/components"], ["Theming"]]}
       title="Theming"
       about="Four choices change every part at once. Each is one attribute, on the whole page or on a single box. Try them here: this site follows along."
       toc={[

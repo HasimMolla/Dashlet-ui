@@ -37,7 +37,7 @@ const tray = "bg-tray ring-foreground/6 rounded-xl p-1.5 ring-1 ring-inset";
 export default function Mcp() {
   return (
     <DocPage
-      crumbs={[["Docs", "/docs"], ["MCP server"]]}
+      crumbs={[["Components", "/components"], ["MCP server"]]}
       title="MCP server"
       about="It gives your coding agent the parts, their props and working examples, and lets it build a whole screen that you can open and change. It is free, and there is no account and no key."
       actions={

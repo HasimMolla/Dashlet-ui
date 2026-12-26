@@ -12,7 +12,7 @@ export default function NotFound() {
     <SiteLayout>
       <Section
         className="border-t-0"
-        innerClassName="bg-dots grid min-h-[70dvh] content-center justify-items-center px-4 py-24 text-center"
+        innerClassName="pixels grid min-h-[70dvh] content-center justify-items-center px-4 py-24 text-center"
       >
         <Mascot className="w-20" />
         <h1 className="font-display mt-8 text-4xl font-medium tracking-[-0.035em] sm:text-5xl">
