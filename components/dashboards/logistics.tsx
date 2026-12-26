@@ -3,438 +3,466 @@
 import * as React from "react";
 import { PikaIcon } from "@pikaicons/react";
 import {
-  AirplaneIcon,
-  AirplaneSolidIcon,
-  GitBranchIcon,
-  MapIcon,
-  MoonIcon,
+  CalendarIcon,
+  ClipboardCheckIcon,
+  FileIcon,
+  GraphBarLineIcon,
+  LayerTwoIcon,
   Package01Icon,
-  TroubleshootIcon,
-  WaterDropletIcon,
+  TruckIcon,
+  UserIcon,
 } from "@pikaicons/core-free";
 import { cn } from "@/lib/utils";
-import { sum, type Status } from "@/lib/dashlet";
-import { Avatar } from "@/components/dashlet/avatar";
-import { Badge } from "@/components/dashlet/badge";
+import { number, percent, sum, type Status } from "@/lib/dashlet";
+import { ActivityFeed } from "@/components/dashlet/activity-feed";
+import { BarList } from "@/components/dashlet/bar-list";
 import { Button } from "@/components/dashlet/button";
-import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
-import { DataTable } from "@/components/dashlet/data-table";
-import { DepartureBoard } from "@/components/dashlet/departure-board";
-import { DotMap } from "@/components/dashlet/dot-map";
+import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { DataTable, type Column } from "@/components/dashlet/data-table";
 import { Lamp } from "@/components/dashlet/lamp";
+import { LineChart } from "@/components/dashlet/line-chart";
 import { Panel } from "@/components/dashlet/panel";
-import { Readout } from "@/components/dashlet/readout";
 import { RouteCard } from "@/components/dashlet/route-card";
-import { Tank } from "@/components/dashlet/tank";
+import { Segmented } from "@/components/dashlet/segmented";
 import { TimelineChart } from "@/components/dashlet/timeline-chart";
-import { useTick } from "@/components/dashboards/use-tick";
 
-type Place = [lng: number, lat: number];
-const ABOVE = "-translate-x-1/2 -translate-y-[160%]";
-const BELOW = "-translate-x-1/2 translate-y-[55%]";
-const BESIDE = "translate-x-2.5 -translate-y-1/2";
-const hubs: Record<string, { code: string; at: Place; label: string }> = {
-  Rotterdam: { code: "RTM", at: [4.4, 51.9], label: ABOVE },
-  Mumbai: { code: "BOM", at: [72.9, 19.1], label: BELOW },
-  Shanghai: { code: "PVG", at: [121.5, 31.2], label: ABOVE },
-  Singapore: { code: "SIN", at: [103.8, 1.3], label: BELOW },
-  Sydney: { code: "SYD", at: [151.2, -33.9], label: BELOW },
-  Lagos: { code: "LOS", at: [3.4, 6.5], label: BELOW },
-  "New York": { code: "JFK", at: [-73.8, 40.6], label: BESIDE },
-  "Los Angeles": { code: "LAX", at: [-118.4, 33.9], label: BELOW },
-  Santos: { code: "SSZ", at: [-46.3, -23.9], label: BESIDE },
+/* Times are hours from midnight today, so 11 is 11:00 and 32 is 08:00 tomorrow. */
+const NOW = 10.5;
+const DAYS = ["Tue 22", "Wed 23", "Thu 24", "Fri 25", "Sat 26", "Sun 27", "Mon 28"];
+const clock = (h: number) => {
+  const rest = ((h % 24) + 24) % 24;
+  return `${String(Math.floor(rest)).padStart(2, "0")}:${rest % 1 ? "30" : "00"}`;
 };
+const moment = (h: number) => `${DAYS[Math.floor(h / 24) + 3]}, ${clock(h)}`;
 
-/* Hours after midnight on Friday 25 December, in UTC. In the order they land. */
-const flights = [
-  { code: "L-118", plane: "Oakline I", from: "Santos", to: "Rotterdam", out: 6.25, due: 18.08 },
-  { code: "L-267", plane: "Lumen I", from: "Shanghai", to: "Sydney", out: 8.67, due: 19.25 },
-  { code: "L-204", plane: "Fable I", from: "Mumbai", to: "Rotterdam", out: 11.08, due: 20.67 },
-  { code: "L-420", plane: "Quarry I", from: "New York", to: "Santos", out: 13.33, due: 23 },
-  { code: "L-509", plane: "Harbor I", from: "Los Angeles", to: "Rotterdam", out: 12, due: 22.25 },
-  { code: "L-311", plane: "Tidewater I", from: "Singapore", to: "Lagos", out: 10.33, due: 25 },
+const STAGES = ["Collected", "Export cleared", "Under way", "At customs", "Out for delivery"];
+
+/* One row per shipment: customer, load, from, to, carrier. */
+const loads = [
+  ["Harbor Foods", "Frozen fish, 18 pallets", "Bergen", "Antwerp", "Halden Road"],
+  ["Koyo Robotics", "Servo motors, 6 crates", "Nagoya", "Antwerp", "Tamar Air"],
+  ["Mint Clinic", "Vaccines, 4 pallets", "Basel", "Antwerp", "Kestrel Haulage"],
+  ["Quarry & Sons", "Stone slabs, 11 crates", "Porto", "Lyon", "Halden Road"],
+  ["Oakline Homes", "Oak flooring, 22 pallets", "Gdańsk", "Antwerp", "Nordvik Line"],
+  ["Volt Garage", "Battery packs, class 9", "Turin", "Cologne", "Kestrel Haulage"],
+  ["North Dairy", "Cheese, 14 pallets", "Aarhus", "Antwerp", "Halden Road"],
+  ["Fable Studio", "Printed books, 9 pallets", "Leeds", "Antwerp", "Blue Strait"],
+  ["Orbit Travel", "Suitcases, 320 pieces", "Milan", "Hamburg", "Kestrel Haulage"],
+  ["Harbor Foods", "Olive oil, 16 pallets", "Bari", "Antwerp", "Nordvik Line"],
+  ["Pinecrest Hotels", "Bed linen, 12 pallets", "Izmir", "Vienna", "Nordvik Line"],
+  ["Lumen Schools", "Tablets, 40 boxes", "Shenzhen", "Antwerp", "Tamar Air"],
 ];
-type Flight = (typeof flights)[number];
+/* In the same rows: number, stage, left, due, hours late, then our dock, its slot, and the slot that is free later. */
+const plan: [number, number, number, number, number, number?, number?, number?][] = [
+  [4471, 2, -27, 11, 9, 2, 11, 20],
+  [4458, 3, -44, 9, 7, 4, 9, 16],
+  [4480, 2, 1, 10, 5, 1, 10, 15],
+  [4466, 2, -14, 32, 4],
+  [4475, 2, -30, 13, 2, 3, 13, 15],
+  [4483, 2, 3, 18, 1],
+  [4462, 4, -10, 14, 0, 2, 14],
+  [4469, 3, -16, 16.5, 0, 3, 16.5],
+  [4485, 2, 5, 22, 0],
+  [4488, 2, -20, 31.5, 0],
+  [4472, 3, -52, 33, 0],
+  [4477, 1, 6, 60, 0],
+];
+/* In the same rows: the last thing that happened and the one before. */
+const events = [
+  ["08:10", "Boarded the 08:00 ferry at Kristiansand", "Thu", "Night ferry cancelled, storm"],
+  ["09:20", "Licence sent, answer by 13:00", "07:45", "Customs asks for the export licence"],
+  ["07:30", "On a second truck, 4 °C throughout", "05:15", "Cooling unit failed near Metz"],
+  ["06:00", "Driver rests at Burgos, hours used up", "Thu", "Left two hours after plan"],
+  ["09:40", "Slow traffic on the ring of Bremen", "Thu", "Left the terminal at Gdynia"],
+  ["10:05", "Waited 50 minutes at the Gotthard tunnel", "03:00", "Left Turin"],
+  ["09:55", "Passed Utrecht, 3.5 °C", "Thu", "Left Aarhus"],
+  ["09:10", "Papers accepted at Zeebrugge", "04:30", "Off the ferry"],
+  ["05:00", "Left Milan", "Thu", "Loaded and sealed"],
+  ["08:00", "Passed Bologna", "Thu", "Left Bari"],
+  ["10:00", "At the border, third in the queue", "Thu", "Passed Sofia"],
+  ["10:15", "Cleared for export", "06:00", "Collected from the maker"],
+];
+const shipments = loads.map(([customer, goods, from, to, carrier], i) => {
+  const [no, stage, left, due, delay, dock, start = 0, later = start] = plan[i];
+  const [time, title, time2, title2] = events[i];
+  const happened = [
+    { time, title },
+    { time: time2, title: title2 },
+  ];
+  const trip = { id: `CF-${no}`, customer, goods, from, to, carrier, stage, left, due, delay };
+  return { ...trip, dock, start, later, happened };
+});
+type Shipment = (typeof shipments)[number];
 
-const cargo: Record<string, { name: string; tonnes: number; note: string }> = {
-  "L-118": { name: "Papayas", tonnes: 61, note: "Stand C3, two trucks are waiting" },
-  "L-267": { name: "Laptops", tonnes: 44, note: "Customs papers are ready" },
-  "L-204": { name: "Vaccines", tonnes: 38, note: "Kept at 4 °C the whole way" },
-  "L-420": { name: "Live lobster", tonnes: 22, note: "Cooling failed. Back in New York at 20:50" },
-  "L-509": { name: "Machine parts", tonnes: 52, note: "One crate is 9 m long, side door only" },
-  "L-311": { name: "Car parts", tonnes: 57, note: "Strong headwind over the ocean" },
-};
-const trouble: Record<string, { status: Status; text: string; lands?: number }> = {
-  "L-420": { status: "critical", text: "Turning back", lands: 20.83 },
-  "L-311": { status: "warn", text: "50 min late" },
-};
-const state = (f: Flight) => trouble[f.code] ?? { status: "good", text: "On time" };
-
-/* Days of December, with the hour as a fraction. */
-const repairs = [
-  {
-    label: "Quarry II",
-    items: [
-      { label: "Engine wash", start: 24.3, end: 25.9, done: 0.88 },
-      { label: "Landing gear", start: 25.9, end: 27.9 },
-      { label: "Test", start: 28, end: 28.6, color: "var(--chart-3)" },
-    ],
-  },
-  {
-    label: "Lumen III",
-    items: [
-      { label: "Cargo door", start: 24.6, end: 26.2, done: 0.7 },
-      { label: "Waiting for a seal", start: 26.2, end: 28, color: "var(--critical)" },
-      { label: "Close up", start: 28, end: 29 },
-    ],
-  },
-  { label: "Harbor II", items: [{ label: "New paint", start: 26, end: 29.6 }] },
-  { label: "Quarry I", items: [{ label: "Cooling, hold 2", start: 26, end: 27.4 }] },
-  { label: "Fable II", items: [{ label: "Service", start: 27, end: 28.4 }] },
-  { label: "Oakline III", items: [{ label: "New tyres", start: 28.2, end: 29.3 }] },
+/* Trucks we load ourselves today: dock, from, to, where they go. */
+const loading: [number, number, number, string][] = [
+  [1, 6.5, 8, "Lyon"],
+  [1, 12, 13.5, "Madrid"],
+  [1, 17, 18.5, "Hamburg"],
+  [2, 7, 8.5, "Paris"],
+  [2, 16.5, 18.5, "Turin"],
+  [3, 8, 10, "Zurich"],
+  [3, 18.5, 20, "Leeds"],
+  [4, 11, 13, "Vienna"],
+  [4, 18, 20, "Porto"],
 ];
 
-const tones = { "In the air": "good", "In repair": "warn", "On the ground": "neutral" } as const;
-const fleet = ["I", "II", "III"].flatMap((no, j) =>
-  ["Fable", "Tidewater", "Oakline", "Quarry", "Lumen", "Harbor"].map((ship, i) => {
-    const name = `${ship} ${no}`;
-    const trip = flights.find(f => f.plane === name);
-    const stopped = ["Quarry II", "Lumen III", "Harbor II"].includes(name);
-    return {
-      id: name,
-      name,
-      state: (trip ? "In the air" : stopped ? "In repair" : "On the ground") as keyof typeof tones,
-      place: trip ? `${trip.from} to ${trip.to}` : Object.keys(hubs)[(i * 4 + j) % 9],
-      fuel: 22 + ((i * 37 + j * 23) % 71),
-      service: 4 + ((i * 29 + j * 41) % 88),
-    };
-  }),
+/* The last 30 days: carrier, loads, loads on time. */
+const carriers: [string, number, number][] = [
+  ["Halden Road", 214, 203],
+  ["Nordvik Line", 186, 169],
+  ["Kestrel Haulage", 142, 134],
+  ["Tamar Air", 97, 81],
+  ["Blue Strait", 61, 57],
+];
+const TARGET = 93;
+const reasons = [
+  { label: "Customs and papers", value: 41 },
+  { label: "Weather", value: 27 },
+  { label: "Drivers out of hours", value: 18 },
+  { label: "Breakdowns", value: 14 },
+  { label: "Waiting to be loaded", value: 9 },
+];
+const weeks = [94.1, 93.6, 94.4, 93.2, 92.8, 93.9, 94.6, 93.8, 92.1, 92.6, 91.7, 91.4].map(
+  (share, i) => ({ week: `W${41 + i}`, share }),
 );
 
-const days = (n: number) => `${n} days`;
-const pad = (n: number) => String(n).padStart(2, "0");
-const clock = (h: number) => {
-  const min = Math.round((h + 24) * 60) % 1440;
-  return `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
-};
-const wait = (f: Flight, now: number) => {
-  const min = Math.round(((state(f).lands ?? f.due) - now) * 60);
-  return `${Math.floor(min / 60)} h ${pad(min % 60)}`;
-};
-const done = (f: Flight, now: number) => Math.min(1, (now - f.out) / (f.due - f.out));
+const statusOf = (s: Shipment): Status => (s.delay >= 4 ? "critical" : s.delay ? "warn" : "good");
+const behind = (s: Shipment) => (s.delay ? `${s.delay} h late` : "On time");
+const filters = { Late: (s: Shipment) => s.delay > 0, "On time": (s: Shipment) => !s.delay };
+type Filter = keyof typeof filters | "All";
 
-/* The same projection as DotMap, so names and tags land on its dots. */
-const bounds: [number, number, number, number] = [-169, -55.06, 181.5, 75.54];
-const round = (n: number) => +n.toFixed(2);
-const miller = (lat: number) => 1.25 * Math.log(Math.tan(Math.PI * (0.25 + lat / 450)));
-const place = ([lng, lat]: Place) => [
-  round(((lng - bounds[0]) / 360) * 140),
-  round(((miller(bounds[3]) - miller(lat)) / (2 * Math.PI)) * 140),
-];
-const [W, H] = place([bounds[2], bounds[1]]);
-const spot = ([x, y]: number[]) => ({
-  left: `${((x / W) * 100).toFixed(2)}%`,
-  top: `${((y / H) * 100).toFixed(2)}%`,
-});
-/** North of this line it is night. The sun stands 23.4° south on this day. */
-const dusk = (now: number) =>
-  Array.from({ length: 74 }, (_, i) => {
-    const angle = ((i * 5 - 170 + (now - 12) * 15) * Math.PI) / 180;
-    const lat = (Math.atan(Math.cos(angle) / 0.4327) * 180) / Math.PI;
-    return place([i * 5 - 170, Math.min(78, lat)]);
-  }).join("L");
-
-function RouteMap({ chosen, now }: { chosen: Flight; now: number }) {
-  const [a, b] = [place(hubs[chosen.from].at), place(hubs[chosen.to].at)];
-  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-  const c = [round(a[0] + dx / 2), round(a[1] + dy / 2 - Math.hypot(dx, dy) * 0.22)];
-  const t = done(chosen, now);
-  const plane = a.map((_, i) => (1 - t) ** 2 * a[i] + 2 * (1 - t) * t * c[i] + t ** 2 * b[i]);
-  const edge = dusk(now);
-  const layer = { viewBox: `0 0 ${W} ${H}`, fill: "none" };
-
+function Stage({ at }: { at: number }) {
   return (
-    <div className="relative [--muted-foreground:color-mix(in_oklab,var(--foreground)_45%,var(--background))]">
-      <DotMap
-        label="Flights in the air"
-        bounds={bounds}
-        points={Object.entries(hubs).map(([label, { at }]) => ({ label, at, status: "idle" }))}
-        routes={[...flights.filter(f => f !== chosen), chosen].map(f => ({
-          label: `${f.code}, ${f.from} to ${f.to}`,
-          from: hubs[f.from].at,
-          to: hubs[f.to].at,
-          progress: done(f, now),
-          status: f === chosen || trouble[f.code] ? state(f).status : "idle",
-        }))}
-      />
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <svg
-          {...layer}
-          className="absolute inset-0 size-full mask-y-from-80% mask-x-from-85% mask-intersect"
-        >
-          <path d={`M${edge}L${W},-9L0,-9Z`} className="fill-foreground/6 dark:hidden" />
-          <path d={`M${edge}L${W},99L0,99Z`} className="fill-foreground/6 hidden dark:block" />
-        </svg>
-        <svg {...layer} className="absolute inset-0 size-full">
-          <path
-            d={`M${a}Q${c},${b}`}
-            strokeWidth={9}
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-            className="stroke-primary/20"
-          />
-        </svg>
-        <span
-          className="text-muted-foreground absolute hidden items-center gap-1 text-[11px] @4xl:flex"
-          style={spot(place([76, -36]))}
-        >
-          <PikaIcon icon={MoonIcon} size={12} /> Night
-        </span>
-        {Object.values(hubs).map(h => (
+    <span className="block w-28">
+      <span className="mb-1 flex gap-0.5" aria-hidden>
+        {STAGES.map((s, i) => (
           <span
-            key={h.code}
-            className={cn(
-              "absolute px-1 font-mono text-[10px] leading-4 font-medium [text-shadow:0_0_2px_var(--background),0_0_3px_var(--background),0_0_4px_var(--background),0_0_5px_var(--background)]",
-              h.label,
-            )}
-            style={spot(place(h.at))}
-          >
-            {h.code}
-          </span>
+            key={s}
+            className={cn("h-1 flex-1 rounded-full", i <= at ? "bg-chart-1" : "bg-foreground/10")}
+          />
         ))}
-        <span
-          className={cn(
-            "bg-foreground text-background absolute rounded-md px-2 py-1 font-mono text-[11px] leading-4 whitespace-nowrap",
-            Math.abs(dy) > Math.abs(dx)
-              ? "-translate-x-[calc(100%+12px)] -translate-y-1/2"
-              : "after:bg-foreground -translate-x-1/4 -translate-y-[calc(100%+22px)] after:absolute after:top-full after:left-1/4 after:h-4 after:w-px",
-          )}
-          style={spot(plane)}
-        >
-          {chosen.code}
-          <span className="ml-1.5 hidden opacity-70 @4xl:inline">{wait(chosen, now)}</span>
-        </span>
-      </div>
-    </div>
+      </span>
+      <span className="text-muted-foreground block text-xs leading-4">{STAGES[at]}</span>
+    </span>
   );
 }
 
 export default function Logistics(props: DashboardProps) {
-  const now = 17 + (4 + useTick(60_000)) / 60;
-  const [chosen, choose] = React.useState(flights[2]);
+  const [filter, setFilter] = React.useState<Filter>("All");
+  const [id, setId] = React.useState(shipments[0].id);
+  const [told, setTold] = React.useState<string[]>([]);
+  const [moved, setMoved] = React.useState<string[]>([]);
+  const detail = React.useRef<HTMLDivElement>(null);
+
+  const open = shipments.find(s => s.id === id)!;
+  const late = shipments.filter(filters.Late);
+  const untold = late.filter(s => !told.includes(s.id)).length;
+  const missed = late.filter(s => s.dock && !moved.includes(s.id)).length;
+  const [isMoved, isTold] = [moved.includes(id), told.includes(id)];
+  const done = (title: string) => ({ time: "10:30", title, status: "good" as const });
+  const toggle = (list: string[], on: boolean) => (on ? [...list, id] : list.filter(x => x !== id));
+
+  const columns: Column<Shipment>[] = [
+    {
+      key: "id",
+      label: "Shipment",
+      format: (v: string, s) => `${v} ${s.customer}`,
+      cell: s => (
+        <span data-open={s.id === id || undefined} className="block py-2 leading-4">
+          <span className="font-figure block">{s.id}</span>
+          <span className="text-muted-foreground text-xs font-normal">{s.customer}</span>
+        </span>
+      ),
+    },
+    { key: "goods", label: "Load", hideBelow: "lg", cell: s => s.goods.split(",")[0] },
+    { key: "from", label: "Route", hideBelow: "sm", cell: s => `${s.from} to ${s.to}` },
+    { key: "stage", label: "Milestone", hideBelow: "md", cell: s => <Stage at={s.stage} /> },
+    { key: "due", label: "Due", align: "right", hideBelow: "sm", format: moment },
+    {
+      key: "delay",
+      label: "Delay",
+      cell: s => <Lamp status={statusOf(s)}>{behind(s)}</Lamp>,
+    },
+  ];
+
+  const docks = [1, 2, 3, 4].map(dock => ({
+    label: `Dock ${dock}`,
+    items: [
+      ...shipments.flatMap(s => {
+        if (s.dock !== dock) return [];
+        const at = moved.includes(s.id) ? s.later : s.start;
+        const color = s.delay && !moved.includes(s.id) ? "var(--critical)" : "var(--chart-1)";
+        return [{ label: s.id, start: at, end: at + 1.5, color }];
+      }),
+      ...loading
+        .filter(l => l[0] === dock)
+        .map(([, start, end, to]) => ({
+          ...{ label: to, start, end, color: "var(--muted-foreground)" },
+        })),
+    ],
+  }));
+  const [all, onTime] = [sum(carriers.map(c => c[1])), sum(carriers.map(c => c[2]))];
 
   return (
     <DashboardShell
-      data-color="orange"
+      data-color="blue"
       data-font="geist"
-      data-cards="ticket"
-      navClassName="dark bg-background text-foreground"
+      data-cards="line"
+      navLook="dark"
+      mark="soft"
       brand={
         <>
-          <PikaIcon icon={AirplaneSolidIcon} className="text-primary-text size-5" /> Longhaul
+          <span className="bg-primary text-primary-foreground grid size-6 shrink-0 place-items-center rounded-sm">
+            <PikaIcon icon={TruckIcon} size={14} aria-hidden />
+          </span>
+          Corvane Freight
         </>
       }
       nav={[
         {
-          label: "Flying",
           items: [
-            { label: "Live map", icon: <PikaIcon icon={MapIcon} />, active: true },
-            { label: "Flights", icon: <PikaIcon icon={GitBranchIcon} /> },
-            { label: "Cargo", icon: <PikaIcon icon={Package01Icon} /> },
+            { label: "Control tower", icon: <PikaIcon icon={LayerTwoIcon} />, active: true },
+            { label: "Bookings", icon: <PikaIcon icon={Package01Icon} />, badge: 7 },
+            { label: "Dock plan", icon: <PikaIcon icon={CalendarIcon} />, badge: missed },
+            { label: "Customs", icon: <PikaIcon icon={ClipboardCheckIcon} />, badge: 2 },
           ],
         },
         {
-          label: "On the ground",
+          label: "Office",
           items: [
-            { label: "Aircraft", icon: <PikaIcon icon={AirplaneIcon} /> },
-            { label: "Fuel", icon: <PikaIcon icon={WaterDropletIcon} /> },
-            { label: "Repairs", icon: <PikaIcon icon={TroubleshootIcon} />, badge: 3 },
+            { label: "Customers", icon: <PikaIcon icon={UserIcon} /> },
+            { label: "Freight bills", icon: <PikaIcon icon={FileIcon} /> },
+            { label: "Reports", icon: <PikaIcon icon={GraphBarLineIcon} /> },
           ],
         },
       ]}
-      account={
-        <div className="@3xl:space-y-4">
-          <dl className="hidden space-y-1.5 px-2.5 text-xs @3xl:block">
-            {Object.entries({ Rotterdam: 1, Mumbai: 5.5, Shanghai: 8, "New York": -5 }).map(
-              ([city, shift]) => (
-                <div key={city} className="flex justify-between">
-                  <dt className="text-muted-foreground">{city}</dt>
-                  <dd className="font-mono">{clock(now + shift)}</dd>
-                </div>
-              ),
-            )}
-          </dl>
-          <div className="flex items-center gap-2 px-1.5 text-[13px]">
-            <Avatar name="Omar Haddad" size="sm" />
-            <span className="hidden @3xl:inline">Omar Haddad</span>
-          </div>
-        </div>
-      }
-      title="6 flights in the air"
-      description="Friday, 25 December, UTC. 91% on time this month"
+      account={<Account name="Ines Duarte" detail="Antwerp hub" />}
+      title="Control tower"
+      description={`Friday 25 December, 10:30. ${late.length} of ${shipments.length} shipments are late${untold ? `, ${untold} ${untold > 1 ? "customers do" : "customer does"} not know yet` : " and every customer knows"}.`}
       actions={
-        <>
-          <Readout value={clock(now)} label="Time in UTC" dotClassName="h-4" className="py-1.5" />
-          <Button size="sm">Plan a flight</Button>
-        </>
+        <Segmented
+          label="Shipments to show"
+          size="md"
+          value={filter}
+          onChange={setFilter}
+          options={(["All", "Late", "On time"] as const).map(value => ({
+            value,
+            label: (
+              <>
+                {value}
+                <span className="text-muted-foreground font-figure text-xs">
+                  {value === "All" ? shipments.length : shipments.filter(filters[value]).length}
+                </span>
+              </>
+            ),
+          }))}
+        />
       }
       {...props}
     >
-      <div className="relative @[84rem]:-mt-3 @[84rem]:pl-14">
-        <RouteMap chosen={chosen} now={now} />
-        <section
-          aria-label="Flights in the air"
-          className="mt-4 @[84rem]:absolute @[84rem]:bottom-0 @[84rem]:left-0 @[84rem]:mt-0 @[84rem]:w-68"
-        >
-          <div className="text-muted-foreground flex justify-between border-b px-2 pb-1.5 text-xs">
-            <span>Next to land</span>
-            <span>Time left</span>
-          </div>
-          <ul className="grid @2xl:grid-cols-2 @2xl:gap-x-4 @[84rem]:grid-cols-1">
-            {flights.map(f => (
-              <li key={f.code} className="border-b">
-                <button
-                  type="button"
-                  aria-pressed={f === chosen}
-                  onClick={() => choose(f)}
-                  className={cn(
-                    "hover:bg-accent flex h-8 w-full items-center gap-2 px-2 text-[13px] transition-colors",
-                    f === chosen && "bg-soft shadow-[inset_2px_0_0_var(--primary)]",
-                  )}
-                >
-                  <Lamp status={state(f).status}>
-                    <span className="sr-only">{state(f).text}</span>
-                  </Lamp>
-                  <span className="font-medium">{f.code}</span>
-                  <span className="text-muted-foreground font-mono text-xs">
-                    {hubs[f.from].code} → {hubs[f.to].code}
-                  </span>
-                  <span className="font-figure ml-auto text-xs">{wait(f, now)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-(--gap) @5xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <Panel title="Shipments" hint="Longest delay first" flush>
+          <DataTable
+            label="Shipments"
+            search="Shipment, customer or place"
+            rows={filter === "All" ? shipments : shipments.filter(filters[filter])}
+            columns={columns}
+            pageSize={8}
+            sort={{ key: "delay", down: true }}
+            onRowClick={s => {
+              setId(s.id);
+              detail.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            }}
+            className="[&_tr:has([data-open])]:bg-soft"
+          />
+        </Panel>
 
-      <div className="mt-8 grid gap-x-6 gap-y-8 @5xl:grid-cols-12">
-        <section className="min-w-0 @5xl:col-span-7">
-          <h3 className="mb-3 text-[15px] font-medium">
-            On board
-            <span className="text-muted-foreground ml-2 text-xs font-normal">
-              {sum(Object.values(cargo).map(c => c.tonnes))} t of cargo
-            </span>
-          </h3>
-          <ul className="-mx-4 grid snap-x auto-cols-[84%] grid-flow-col gap-3 overflow-x-auto px-4 pb-1 *:snap-center @2xl:mx-0 @2xl:auto-cols-auto @2xl:grid-flow-row @2xl:grid-cols-2 @2xl:overflow-visible @2xl:p-0">
-            {flights.map(f => (
-              <li key={f.code}>
-                <Panel
-                  title={cargo[f.code].name}
-                  hint={`${cargo[f.code].tonnes} t`}
-                  className="h-full"
-                  style={{ "--border": f === chosen && "var(--primary)" } as React.CSSProperties}
-                  footer={cargo[f.code].note}
-                >
-                  <RouteCard
-                    code={f.code}
-                    note={f.plane}
-                    className="[&_.font-medium]:text-xl [&_.font-medium]:tracking-tight"
-                    from={{ place: hubs[f.from].code, time: `${f.from}, ${clock(f.out)}` }}
-                    to={{ place: hubs[f.to].code, time: `${f.to}, ${clock(f.due)}` }}
-                    progress={done(f, now)}
-                    status={state(f).status}
-                    statusText={state(f).text}
-                  />
-                </Panel>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <div className="flex min-w-0 flex-col gap-8 @5xl:col-span-5">
-          <section>
-            <h3 className="mb-3 text-[15px] font-medium">Leaving Rotterdam</h3>
-            <DepartureBoard
-              className="dark **:[[role=rowgroup]]:min-w-0"
-              label="Next departures from Rotterdam"
-              columns={[
-                { label: "Time", chars: 5 },
-                { label: "To", chars: 9 },
-                { label: "Bay", chars: 2 },
-                { label: "Status", chars: 7 },
-              ]}
-              rows={[
-                ["18:20", "Mumbai", "B4", "Loading"],
-                ["20:45", "New York", "A2", "On time"],
-                ["23:10", "Lagos", "C1", "Delayed"],
-                ["04:30", "Singapore", "B1", "On time"],
-                ["07:15", "Santos", "A5", "On time"],
-                ["09:50", "Shanghai", "B4", "On time"],
-                ["12:05", "Mumbai", "C3", "On time"],
+        <div ref={detail} className="flex min-w-0 scroll-my-4">
+          <Panel
+            title={open.customer}
+            hint={open.carrier}
+            className="flex flex-1 flex-col"
+            bodyClassName="flex flex-1 flex-col gap-5"
+          >
+            <RouteCard
+              code={open.id}
+              from={{ place: open.from, time: moment(open.left) }}
+              to={{ place: open.to, time: moment(open.due + open.delay) }}
+              progress={(NOW - open.left) / (open.due + open.delay - open.left)}
+              status={statusOf(open)}
+              statusText={behind(open)}
+            />
+            <dl className="[&_dt]:text-muted-foreground grid grid-cols-[5rem_minmax(0,1fr)] gap-y-2 border-t pt-4 text-[13px]">
+              <dt>Load</dt>
+              <dd>{open.goods}</dd>
+              <dt>Milestone</dt>
+              <dd>
+                {STAGES[open.stage]}, {open.stage + 1} of {STAGES.length}
+              </dd>
+              <dt>Promised</dt>
+              <dd>{moment(open.due)}</dd>
+              <dt>Dock</dt>
+              <dd>
+                {open.dock
+                  ? `Dock ${open.dock}, ${clock(isMoved ? open.later : open.start)}`
+                  : `Not booked, goes to ${open.to}`}
+              </dd>
+            </dl>
+            <ActivityFeed
+              className="border-t pt-4"
+              items={[
+                ...(isMoved ? [done(`Slot moved to ${clock(open.later)}`)] : []),
+                ...(isTold ? [done(`New time sent to ${open.customer}`)] : []),
+                ...open.happened.map((e, i) => ({
+                  ...e,
+                  status: i ? ("idle" as const) : statusOf(open),
+                })),
               ]}
             />
-          </section>
-          <Panel
-            className="grow"
-            bodyClassName="grid grid-cols-3 content-center justify-items-center gap-3 @md:grid-cols-6 @md:gap-2"
-            title="Fuel at the hubs"
-            footer="Santos is low. A tanker comes on Saturday at 06:00"
-          >
-            <Tank label="Rotterdam" value={71} />
-            <Tank label="Mumbai" value={82} />
-            <Tank label="Shanghai" value={64} />
-            <Tank label="New York" value={48} />
-            <Tank label="Lagos" value={27} warnBelow={30} />
-            <Tank label="Santos" value={9} criticalBelow={12} />
+            {open.delay > 0 && (
+              <div className="mt-auto grid gap-2">
+                {open.dock && (
+                  <Button
+                    variant={isMoved ? "secondary" : "primary"}
+                    onClick={() => setMoved(toggle(moved, !isMoved))}
+                  >
+                    {isMoved
+                      ? `Back to ${clock(open.start)}`
+                      : `Move dock slot to ${clock(open.later)}`}
+                  </Button>
+                )}
+                <Button
+                  variant={open.dock || isTold ? "secondary" : "primary"}
+                  disabled={isTold}
+                  onClick={() => setTold(toggle(told, true))}
+                >
+                  {isTold ? "Customer told" : "Send customer the new time"}
+                </Button>
+              </div>
+            )}
           </Panel>
         </div>
 
         <Panel
-          look="bare"
-          className="@5xl:col-span-12"
+          title="Docks today"
+          hint={
+            missed
+              ? `${missed} ${missed > 1 ? "trucks" : "truck"} will miss the slot`
+              : "Every truck has a slot"
+          }
           bodyClassName="overflow-x-auto"
-          title="In the workshop"
-          hint="24 to 30 December"
+          footer={
+            <span className="flex flex-wrap gap-x-5 gap-y-1">
+              {[
+                ["bg-chart-1", "Arriving"],
+                ["bg-muted-foreground", "We load"],
+                ["bg-critical", "Will miss its slot"],
+              ].map(([color, word]) => (
+                <span key={word} className="flex items-center gap-1.5">
+                  <span className={cn("size-2 rounded-[2px]", color)} aria-hidden /> {word}
+                </span>
+              ))}
+            </span>
+          }
         >
           <TimelineChart
-            className="min-w-xl"
-            label="Repairs"
-            rows={repairs}
-            domain={[24, 31]}
-            now={25.71}
-            marks={["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"].map((label, i) => ({
-              at: 24 + i,
-              label,
-            }))}
-            format={v => `${Math.floor(v)} Dec, ${clock((v % 1) * 24)}`}
+            label="Docks at the Antwerp hub"
+            className="min-w-[42rem]"
+            rows={docks}
+            domain={[6, 22]}
+            marks={[6, 8, 10, 12, 14, 16, 18, 20, 22].map(at => ({ at, label: clock(at) }))}
+            now={NOW}
+            format={clock}
           />
         </Panel>
-        <Panel className="@5xl:col-span-12" title="Aircraft" hint="18 in the fleet" flush>
-          <DataTable
-            label="Aircraft"
-            search="Search aircraft"
-            exportName="aircraft"
-            pageSize={6}
-            sort={{ key: "service" }}
-            rows={fleet}
-            columns={[
-              { key: "name", label: "Aircraft" },
-              {
-                key: "state",
-                label: "State",
-                filter: true,
-                cell: r => <Badge tone={tones[r.state]}>{r.state}</Badge>,
-              },
-              { key: "place", label: "Where", hideBelow: "sm" },
-              { key: "fuel", label: "Fuel", align: "right", format: (v: number) => `${v}%` },
-              {
-                key: "service",
-                label: "Service in",
-                align: "right",
-                format: days,
-                hideBelow: "md",
-              },
-            ]}
+        <Panel
+          title="Hours lost this week"
+          hint="By reason"
+          footer={`${sum(reasons.map(r => r.value))} hours on 31 shipments`}
+        >
+          <BarList items={reasons} format={v => `${v} h`} />
+        </Panel>
+
+        <Panel title="Carriers" hint="Last 30 days" flush>
+          <table className="w-full text-[13px]">
+            <caption className="sr-only">On-time share of each carrier</caption>
+            <thead className="text-muted-foreground border-b text-xs *:*:h-9 *:*:px-4 *:*:font-medium">
+              <tr>
+                <th scope="col" className="text-left">
+                  Carrier
+                </th>
+                <th scope="col" className="text-right">
+                  Loads
+                </th>
+                <th scope="col" className="hidden w-2/5 text-left @2xl:table-cell">
+                  Against {TARGET}%
+                </th>
+                <th scope="col" className="text-right">
+                  On time
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y border-b *:*:h-10.5 *:*:px-4">
+              {carriers.map(([name, count, good]) => {
+                const share = (good / count) * 100;
+                return (
+                  <tr key={name}>
+                    <th scope="row" className="text-left font-medium">
+                      {name}
+                    </th>
+                    <td className="font-figure text-right text-xs">{count}</td>
+                    <td className="hidden @2xl:table-cell">
+                      {/* The bar starts at 70%, so small gaps can be seen. */}
+                      <span className="bg-foreground/8 relative block h-1.5 rounded-full">
+                        <span
+                          className={cn(
+                            "absolute inset-y-0 left-0 rounded-full",
+                            share < TARGET ? "bg-muted-foreground/60" : "bg-chart-1",
+                          )}
+                          style={{ width: `${((share - 70) / 30) * 100}%` }}
+                        />
+                        <span
+                          className="bg-foreground absolute -inset-y-1 w-0.5"
+                          style={{ left: `${((TARGET - 70) / 30) * 100}%` }}
+                        />
+                      </span>
+                    </td>
+                    <td className="text-right">
+                      <span className="font-figure text-xs">{percent(share, 1)}</span>
+                      <Lamp status={share < TARGET ? "warn" : "good"} className="ml-2">
+                        <span className="sr-only">{share < TARGET ? "Below" : "On"} target</span>
+                      </Lamp>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot className="*:*:h-10.5 *:*:px-4">
+              <tr>
+                <th scope="row" className="text-muted-foreground text-left font-normal">
+                  All carriers
+                </th>
+                <td className="font-figure text-right text-xs">{number(all)}</td>
+                <td className="hidden @2xl:table-cell" />
+                <td className="font-figure pr-9! text-right text-xs">
+                  {percent((onTime / all) * 100, 1)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </Panel>
+        <Panel title="On time by week" hint="All carriers">
+          <LineChart
+            label="Share of shipments on time by week"
+            data={weeks}
+            x="week"
+            series={[{ key: "share", label: "On time" }]}
+            domain={[88, 98]}
+            reference={{ value: TARGET, label: "Target" }}
+            format={v => percent(v, 1)}
+            axisFormat={v => percent(v)}
+            height={232}
           />
         </Panel>
       </div>
