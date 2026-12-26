@@ -1,11 +1,11 @@
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
 import { PikaIcon } from "@pikaicons/react";
 import { ArrowRightIcon } from "@pikaicons/core-free";
 import { titleOf, type ComponentName } from "@/config/catalog";
 import { Heading } from "@/components/site/frame";
+import { useCycle } from "@/components/site/home/motion";
 import { Demo, DemoTile } from "@/components/site/live";
 import { cn } from "@/lib/utils";
 
@@ -35,17 +35,23 @@ const answers: ComponentName[] = ["quote-card", "meeting-card", "weather-card"];
 
 /** What products need when software does the work: four moments, each shown with the real part. */
 export function Agent() {
-  const [at, setAt] = React.useState(0);
+  const { ref, at, pick: setAt, playing } = useCycle(steps.length, 9000);
   return (
     <>
       <Heading title="Parts for products with agents in them">
         Your customers will not only read dashboards. They will ask them, hand them work and check
         the result. These parts are made for that.
       </Heading>
-      <div className="grid gap-x-10 gap-y-6 px-4 sm:px-10 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div
+        ref={ref}
+        className="come grid gap-x-10 gap-y-6 px-4 sm:px-10 lg:grid-cols-[17rem_minmax(0,1fr)]"
+      >
         <ol className="flex [scrollbar-width:none] gap-1.5 overflow-x-auto lg:flex-col lg:gap-0">
           {steps.map((s, i) => (
-            <li key={s.title} className="lg:border-t lg:last:border-b">
+            <li key={s.title} className="relative lg:border-t lg:last:border-b">
+              {playing && i === at && (
+                <span className="animate-fill bg-primary absolute -top-px left-0 h-px w-full origin-left max-lg:hidden" />
+              )}
               <button
                 type="button"
                 aria-pressed={i === at}
@@ -89,7 +95,7 @@ export function Agent() {
           {steps[at].text}
         </p>
         <div className="bg-tray ring-foreground/6 min-w-0 rounded-2xl p-1.5 ring-1 ring-inset">
-          <div className="bg-background bg-dots shadow-raised grid min-h-[36rem] place-items-center rounded-xl px-3 py-8 sm:px-8">
+          <div className="bg-background pixels shadow-raised grid min-h-[36rem] place-items-center rounded-xl px-3 py-8 sm:px-8">
             <div key={at} className="animate-rise flex w-full justify-center">
               <Demo name={steps[at].parts[0]} />
             </div>
@@ -110,7 +116,7 @@ export function Agent() {
         {answers.map(name => (
           <li
             key={name}
-            className="group bg-tray ring-foreground/6 relative min-w-0 rounded-2xl p-1.5 ring-1 ring-inset"
+            className="come group bg-tray ring-foreground/6 relative min-w-0 rounded-2xl p-1.5 ring-1 ring-inset"
           >
             <DemoTile name={name} className="bg-background shadow-raised h-80 rounded-xl" />
             <p className="flex items-center gap-1.5 px-3 pt-3 pb-2 text-sm font-medium">

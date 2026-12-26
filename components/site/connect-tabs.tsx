@@ -50,7 +50,7 @@ export function ConnectTabs({ className }: { className?: string }) {
           </div>
           <pre
             tabIndex={0}
-            className="min-h-[4.5rem] overflow-x-auto px-3.5 py-3 font-mono text-[12.5px] leading-relaxed"
+            className="overflow-x-auto px-3.5 py-3 font-mono text-[12.5px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap"
           >
             <code>{client.code}</code>
           </pre>
