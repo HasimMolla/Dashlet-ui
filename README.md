@@ -10,7 +10,7 @@ React components and finished screens for the software companies run on: SaaS da
 
 - **More than 130 components**: cards, charts, tables, controls, admin pages, and the frame around them. Charts are plain SVG, with no chart library behind them.
 - **Parts for AI products**: an agent run, step by step, an approval card, a composer, a trace chart, and answers with a chart in place of a paragraph.
-- **24 finished screens**: admin panel, CRM, ERP, SaaS, an AI screen to ask your data, and industries from banking to hospitals, warehouses and factories.
+- **25 finished screens**: admin panel, CRM, ERP, SaaS, an AI screen to ask your data, and industries from banking to hospitals, warehouses and factories.
 - **A playground** to design a whole dashboard, from the sidebar to the last card, and copy the page as code.
 - **One theme**: 7 colours, 8 fonts, 4 corners, 11 card styles, light and dark.
 
