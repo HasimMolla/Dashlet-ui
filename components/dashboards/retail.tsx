@@ -21,7 +21,7 @@ import { BarList } from "@/components/dashlet/bar-list";
 import { Button } from "@/components/dashlet/button";
 import { Checkbox } from "@/components/dashlet/checkbox";
 import { CompareCard } from "@/components/dashlet/compare-card";
-import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
 import { DataTable } from "@/components/dashlet/data-table";
 import { Delta } from "@/components/dashlet/delta";
 import { Lamp } from "@/components/dashlet/lamp";
@@ -30,6 +30,7 @@ import { Panel } from "@/components/dashlet/panel";
 import { Progress } from "@/components/dashlet/progress";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Sparkline } from "@/components/dashlet/sparkline";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* What is on the shelf: price, place, sold in the last seven days, stock left, days until a delivery can arrive. */
 // prettier-ignore
@@ -104,6 +105,12 @@ const page = (label: string, icon: typeof TagIcon, badge = 0) => ({
 });
 
 export default function Retail(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Nora Quinn",
+    email: "nora@tindle.example",
+    company: "Tindle Kitchen",
+    detail: "Shop floor, Bristol",
+  });
   const [way, setWay] = React.useState<"All" | "Courier" | "Collect">("All");
   const [packed, setPacked] = React.useState<string[]>([]);
   const [id, setId] = React.useState(orders[0].id);
@@ -141,7 +148,7 @@ export default function Retail(props: DashboardProps) {
           Tindle Kitchen
         </>
       }
-      nav={[
+      nav={pages.nav({ Settings: "settings" }, [
         {
           label: "Shop",
           items: [
@@ -159,8 +166,8 @@ export default function Retail(props: DashboardProps) {
             page("Settings", Settings01Icon),
           ],
         },
-      ]}
-      account={<Account name="Nora Quinn" detail="Shop floor, Bristol" />}
+      ])}
+      {...pages.frame}
       title="Today in the shop"
       description="Friday 25 December, 14:12. Next courier at 14:30."
       actions={
