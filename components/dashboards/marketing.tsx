@@ -5,7 +5,6 @@ import { PikaIcon } from "@pikaicons/react";
 import { CheckTickCircleIcon, FlagIcon } from "@pikaicons/core-free";
 import { cn } from "@/lib/utils";
 import { money, moneyShort, number, percent, sum } from "@/lib/dashlet";
-import { Avatar } from "@/components/dashlet/avatar";
 import { Badge } from "@/components/dashlet/badge";
 import { Button } from "@/components/dashlet/button";
 import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
@@ -17,6 +16,7 @@ import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Sparkline } from "@/components/dashlet/sparkline";
 import { TimelineChart } from "@/components/dashlet/timeline-chart";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* One row per channel, 1 to 25 December: spend, sales it brought, the return we aim for,
    the return in each of the last eight weeks, then visits, product views, baskets and orders. */
@@ -90,6 +90,11 @@ const Figure = ({ label, value, note }: { label: string; value: string; note: st
 );
 
 export default function Marketing(props: DashboardProps) {
+  const workspace = useWorkspacePages({
+    name: "Sana Malik",
+    email: "sana@alderpeak.example",
+    company: "Alderpeak",
+  });
   const [picked, setPicked] = React.useState("All channels");
   const [show, setShow] = React.useState<"All" | "Below target">("All");
   const [answers, setAnswers] = React.useState<Record<string, string>>({});
@@ -116,7 +121,7 @@ export default function Marketing(props: DashboardProps) {
           Alderpeak
         </>
       }
-      nav={[
+      nav={workspace.nav({}, [
         {
           items: ["Overview", "Campaigns", "Adverts", "Audiences", "Reports"].map(label => ({
             label,
@@ -125,8 +130,8 @@ export default function Marketing(props: DashboardProps) {
             badge: label === "Adverts" ? open : 0,
           })),
         },
-      ]}
-      account={<Avatar name="Sana Malik" size="sm" />}
+      ])}
+      {...workspace.frame}
       title="December so far"
       description="1 to 25 December 2026, all shops"
       {...props}
