@@ -17,11 +17,12 @@ import { Badge } from "@/components/dashlet/badge";
 import { BarChart } from "@/components/dashlet/bar-chart";
 import { BulletChart } from "@/components/dashlet/bullet-chart";
 import { Button } from "@/components/dashlet/button";
-import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
 import { DataTable } from "@/components/dashlet/data-table";
 import { Lamp } from "@/components/dashlet/lamp";
 import { Panel } from "@/components/dashlet/panel";
 import { TimelineChart, type TimelineChartProps } from "@/components/dashlet/timeline-chart";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* What waits for a yes or no. `pays` is the week of the cash chart in which the bill falls due. */
 interface Decision {
@@ -224,6 +225,12 @@ const cash = [
 ].map(([come, go], i) => ({ week: `W${i ? i : 53}`, come: come * 1000, go: go * 1000 }));
 
 export default function Erp(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Nora Quinn",
+    email: "nora@kestrel.example",
+    company: "Kestrel Tools",
+    detail: "Operations",
+  });
   const [answers, setAnswers] = React.useState<Record<string, number>>({});
   const [picked, setPicked] = React.useState(waiting[0].id);
   const [stage, setStage] = React.useState<number>();
@@ -264,7 +271,7 @@ export default function Erp(props: DashboardProps) {
           Kestrel Tools
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           items: [
             { label: "Today", icon: <PikaIcon icon={CalendarCheckIcon} />, active: true },
@@ -283,8 +290,8 @@ export default function Erp(props: DashboardProps) {
             { label: "Finance", icon: <PikaIcon icon={WalletIcon} /> },
           ],
         },
-      ]}
-      account={<Account name="Nora Quinn" detail="Operations" />}
+      ])}
+      {...pages.frame}
       title="Friday 25 December"
       description={
         left.length
