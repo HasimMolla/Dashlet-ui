@@ -347,6 +347,8 @@ const cards = [
   "vitals-card",
   "incident-card",
   "checklist",
+  "eval-table",
+  "invoice-table",
 ];
 export const hasLook = (kind: KindName) => !!kinds[kind].panel || cards.includes(kinds[kind].part);
 
@@ -463,7 +465,7 @@ export function toCode(doc: Doc): Line[] {
   w.icons.add(doc.icon);
   add(
     "brand",
-    `={\n        <>\n          <PikaIcon icon={${doc.icon}} className="text-primary-text" />\n          ${words(doc.name)}\n        </>\n      }`,
+    `={\n        <>\n          <PikaIcon icon={${doc.icon}} className="text-primary-text" />\n          <span>${words(doc.name)}</span>\n        </>\n      }`,
   );
   if (doc.search) {
     w.icons.add("SearchBigIcon");

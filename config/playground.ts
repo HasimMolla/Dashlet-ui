@@ -21,14 +21,30 @@ export interface Kind {
   props: Props;
 }
 
-const week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export const months = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 /** Rows for a chart: one list of values per field. */
-const rows = (field: string, names: string[], values: Record<string, number[]>) =>
+export const rows = (field: string, names: string[], values: Record<string, number[]>) =>
   names.map((name, i) => ({
     [field]: name,
     ...Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v[i]])),
   }));
+
+const points = (names: string[], prices: number[]) =>
+  names.map((at, i) => ({ at, price: prices[i] }));
 
 const candles = [142, 145, 143, 148, 151, 149, 146, 150, 155, 158, 154, 157, 161, 159, 164, 168];
 
@@ -61,11 +77,11 @@ export const shelf = [
         title: "Figure with a ring",
         words: "stat share percent progress",
         w: 3,
-        props: { label: "Tables taken", value: "18", unit: "of 24", ring: 75, compare: "" },
+        props: { label: "Seats in use", value: "186", unit: "of 248", ring: 75, compare: "" },
       },
       "stat-area": {
         part: "stat-card",
-        title: "Figure over an area",
+        title: "Figure and area",
         words: "stat trend wash",
         w: 3,
         props: {
@@ -98,25 +114,25 @@ export const shelf = [
         words: "in out versus won lost",
         w: 4,
         props: {
-          label: "Guests this week",
+          label: "Orders this week",
           sides: [
-            { label: "Regulars", value: 412 },
-            { label: "New", value: 168 },
+            { label: "Returning", value: 412 },
+            { label: "First order", value: 168 },
           ],
         },
       },
       "breakdown-card": {
         part: "breakdown-card",
-        title: "A total and its parts",
+        title: "Total and parts",
         words: "split composition",
         w: 4,
         props: {
           title: "Costs in December",
           items: [
             { label: "Staff", value: 8600, delta: 2.1 },
-            { label: "Flour and milk", value: 4300, delta: 9.8 },
-            { label: "Rent", value: 2900, delta: 0 },
-            { label: "Power", value: 1150, delta: -4.6 },
+            { label: "Cloud hosting", value: 4300, delta: 9.8 },
+            { label: "Office", value: 2900, delta: 0 },
+            { label: "Software", value: 1150, delta: -4.6 },
           ],
           good: "down",
           format: "money",
@@ -141,9 +157,9 @@ export const shelf = [
         title: "Gauge",
         words: "dial needle speed pressure",
         w: 3,
-        panel: { title: "Oven 2" },
+        panel: { title: "Boiler 2" },
         props: {
-          label: "Oven temperature",
+          label: "Boiler temperature",
           value: 218,
           min: 0,
           max: 300,
@@ -168,9 +184,9 @@ export const shelf = [
         title: "Tank",
         words: "battery fuel stock water",
         w: 2,
-        panel: { title: "Milk" },
+        panel: { title: "Diesel" },
         props: {
-          label: "Milk left",
+          label: "Diesel left",
           value: 34,
           max: 100,
           format: "percent",
@@ -196,16 +212,16 @@ export const shelf = [
         title: "Area",
         words: "trend time growth",
         w: 8,
-        panel: { title: "Takings", hint: "This year" },
+        panel: { title: "Revenue", hint: "This year" },
         props: {
-          label: "Takings per month",
+          label: "Revenue per month",
           data: rows("month", months, {
             shop: [31, 29, 34, 36, 41, 44, 47, 46, 43, 48, 52, 61],
             online: [9, 10, 12, 14, 15, 17, 18, 21, 22, 25, 29, 36],
           }),
           x: "month",
           series: [
-            { key: "shop", label: "Shop" },
+            { key: "shop", label: "Stores" },
             { key: "online", label: "Online" },
           ],
           stacked: false,
@@ -253,42 +269,13 @@ export const shelf = [
           }),
           x: "day",
           series: [
-            { key: "in", label: "Eat in" },
-            { key: "out", label: "Take away" },
+            { key: "in", label: "Delivery" },
+            { key: "out", label: "Pick-up" },
           ],
           stacked: true,
           led: false,
           labels: false,
           height: 220,
-        },
-      },
-      "block-chart": {
-        part: "block-chart",
-        title: "Blocks in 3D",
-        words: "isometric bar three",
-        w: 5,
-        panel: { title: "Bread sold", hint: "This week" },
-        props: {
-          label: "Bread sold per day",
-          columns: week.slice(0, 6),
-          rows: [{ label: "Loaves", values: [120, 164, 148, 182, 210, 268] }],
-          tall: 4,
-        },
-      },
-      "pixel-chart": {
-        part: "pixel-chart",
-        title: "Pixels",
-        words: "bar dots retro",
-        w: 5,
-        panel: { title: "Sold per hour", hint: "Coffee" },
-        props: {
-          label: "Coffee sold per hour",
-          data: [22, 48, 71, 64, 42, 38, 55, 61, 47, 30, 18].map((value, i) => ({
-            label: `${i + 7}`,
-            value,
-          })),
-          rows: 10,
-          shape: "square",
         },
       },
       "waterfall-chart": {
@@ -315,7 +302,7 @@ export const shelf = [
         words: "realtime scope stream",
         w: 6,
         props: {
-          label: "Load on the oven",
+          label: "Processor load",
           values: [
             48, 52, 57, 61, 60, 55, 49, 46, 47, 52, 58, 63, 66, 64, 58, 52, 49, 51, 56, 62, 68, 71,
             69, 63, 57, 54, 55, 59, 64, 67,
@@ -349,6 +336,87 @@ export const shelf = [
           height: 280,
         },
       },
+      "quote-card": {
+        part: "quote-card",
+        title: "Share price",
+        words: "stock quote market ticker finance",
+        w: 5,
+        props: {
+          name: "Pinecrest Hotels",
+          symbol: "PNCR",
+          price: 84.36,
+          time: "Thursday’s close",
+          ranges: [
+            {
+              label: "1W",
+              about: "in a week",
+              points: points(
+                ["Fri", "Mon", "Tue", "Wed", "Thu"],
+                [81.95, 82.4, 82.1, 83.12, 84.36],
+              ),
+            },
+            {
+              label: "1Y",
+              about: "in a year",
+              points: points(
+                months,
+                [66.8, 69.2, 68.1, 71.4, 73.9, 72.6, 75.8, 78.3, 77.1, 80.6, 79.1, 84.36],
+              ),
+            },
+          ],
+          day: { low: 82.9, high: 84.52, before: 83.12 },
+          facts: [
+            { label: "Open", value: "$83.40" },
+            { label: "Shares traded", value: "1.24M" },
+            { label: "Market value", value: "$3.61B" },
+            { label: "Dividend", value: "2.1%" },
+          ],
+        },
+      },
+      "calendar-heatmap": {
+        part: "calendar-heatmap",
+        title: "A year of days",
+        words: "contribution calendar streak",
+        w: 8,
+        panel: { title: "Releases per day", hint: "Since August" },
+        props: {
+          label: "Releases per day",
+          start: "2026-08-01",
+          values: Array.from({ length: 147 }, (_, i) =>
+            i % 7 === 1 ? 0 : 12 + ((i * 29) % 47) + Math.floor(i / 9),
+          ),
+          format: "# releases",
+        },
+      },
+      "pixel-chart": {
+        part: "pixel-chart",
+        title: "Pixels",
+        words: "bar dots retro",
+        w: 5,
+        panel: { title: "Calls per hour", hint: "Today" },
+        props: {
+          label: "Calls per hour",
+          data: [22, 48, 71, 64, 42, 38, 55, 61, 47, 30, 18].map((value, i) => ({
+            label: `${i + 7}`,
+            value,
+          })),
+          rows: 10,
+          shape: "square",
+        },
+      },
+      "block-chart": {
+        part: "block-chart",
+        title: "Blocks in 3D",
+        words: "isometric bar three",
+        w: 5,
+        panel: { title: "Units shipped", hint: "This week" },
+        props: {
+          label: "Units shipped per day",
+          columns: week.slice(0, 6),
+          rows: [{ label: "Units", values: [120, 164, 148, 182, 210, 268] }],
+          tall: 4,
+        },
+      },
       "day-dial": {
         part: "day-dial",
         title: "Day as a clock",
@@ -365,21 +433,6 @@ export const shelf = [
           format: "# kW",
         },
       },
-      "calendar-heatmap": {
-        part: "calendar-heatmap",
-        title: "A year of days",
-        words: "contribution calendar streak",
-        w: 8,
-        panel: { title: "Days in the studio", hint: "Minutes" },
-        props: {
-          label: "Minutes in the studio per day",
-          start: "2026-08-01",
-          values: Array.from({ length: 147 }, (_, i) =>
-            i % 7 === 1 ? 0 : 12 + ((i * 29) % 47) + Math.floor(i / 9),
-          ),
-          format: "# min",
-        },
-      },
     },
   },
   {
@@ -394,10 +447,10 @@ export const shelf = [
         props: {
           label: "Orders by source",
           data: [
-            { label: "Counter", value: 540 },
+            { label: "Direct sales", value: 540 },
             { label: "Website", value: 310 },
-            { label: "Phone", value: 120 },
-            { label: "Market stall", value: 85 },
+            { label: "Partners", value: 120 },
+            { label: "Marketplace", value: 85 },
           ],
           caption: "Orders",
         },
@@ -424,14 +477,14 @@ export const shelf = [
         title: "A hundred dots",
         words: "share waffle percent people",
         w: 4,
-        panel: { title: "Who comes in", hint: "1 dot is 1%" },
+        panel: { title: "Customers by size", hint: "1 dot is 1%" },
         props: {
-          label: "Guests by age",
+          label: "Customers by number of staff",
           data: [
-            { label: "Under 25", value: 22 },
-            { label: "25 to 40", value: 41 },
-            { label: "41 to 60", value: 26 },
-            { label: "Over 60", value: 11 },
+            { label: "Under 10 people", value: 22 },
+            { label: "10 to 49", value: 41 },
+            { label: "50 to 249", value: 26 },
+            { label: "250 and more", value: 11 },
           ],
           across: 10,
           shape: "dot",
@@ -443,16 +496,16 @@ export const shelf = [
         title: "Treemap",
         words: "tiles share many",
         w: 6,
-        panel: { title: "Best sellers", hint: "Share of takings" },
+        panel: { title: "Best sellers", hint: "Share of revenue" },
         props: {
-          label: "Takings by product",
+          label: "Revenue by product",
           data: [
-            { label: "Sourdough", value: 9200, change: 6.1 },
-            { label: "Croissant", value: 6400, change: 11.2 },
-            { label: "Coffee", value: 5900, change: 3.4 },
-            { label: "Cinnamon bun", value: 3100, change: -4.8 },
-            { label: "Rye", value: 2300, change: -1.2 },
-            { label: "Cookies", value: 1700, change: 8.5 },
+            { label: "Desk chairs", value: 9200, change: 6.1 },
+            { label: "Standing desks", value: 6400, change: 11.2 },
+            { label: "Lamps", value: 5900, change: 3.4 },
+            { label: "Shelves", value: 3100, change: -4.8 },
+            { label: "Screens", value: 2300, change: -1.2 },
+            { label: "Cable sets", value: 1700, change: 8.5 },
           ],
           format: "money",
           height: 240,
@@ -467,13 +520,13 @@ export const shelf = [
         props: {
           label: "Money in and out",
           nodes: [
-            { id: "shop", label: "Shop" },
+            { id: "shop", label: "Stores" },
             { id: "online", label: "Online" },
-            { id: "all", label: "Takings", color: "var(--foreground)" },
+            { id: "all", label: "Revenue", color: "var(--foreground)" },
             { id: "staff", label: "Staff", color: "var(--chart-2)" },
-            { id: "goods", label: "Ingredients", color: "var(--chart-3)" },
+            { id: "goods", label: "Goods", color: "var(--chart-3)" },
             { id: "rent", label: "Rent", color: "var(--chart-4)" },
-            { id: "left", label: "Left over", color: "var(--good)" },
+            { id: "left", label: "Profit", color: "var(--good)" },
           ],
           links: [
             { from: "shop", to: "all", value: 16200 },
@@ -497,8 +550,8 @@ export const shelf = [
           label: "Visitors who order",
           data: [
             { label: "Visited", value: 8200 },
-            { label: "Saw the menu", value: 5100 },
-            { label: "Filled a basket", value: 1900 },
+            { label: "Saw a product", value: 5100 },
+            { label: "Added to basket", value: 1900 },
             { label: "Ordered", value: 1240 },
           ],
           height: 200,
@@ -517,11 +570,11 @@ export const shelf = [
         panel: { title: "Most ordered", hint: "Today" },
         props: {
           items: [
-            { label: "Flat white", value: 184 },
-            { label: "Croissant", value: 162 },
-            { label: "Sourdough", value: 121 },
-            { label: "Cinnamon bun", value: 96 },
-            { label: "Rye bread", value: 58 },
+            { label: "Desk lamp", value: 184 },
+            { label: "Office chair", value: 162 },
+            { label: "Monitor arm", value: 121 },
+            { label: "Cable tray", value: 96 },
+            { label: "Foot rest", value: 58 },
           ],
           share: false,
         },
@@ -534,10 +587,10 @@ export const shelf = [
         panel: { title: "Team", hint: "Sales this month" },
         props: {
           items: [
-            { name: "Asha Rao", note: "Counter", value: 9400, target: 9000, moved: 1 },
-            { name: "Theo Lind", note: "Phone", value: 8700, target: 9000, moved: -1 },
-            { name: "Maya Osei", note: "Market", value: 7900, target: 7500, moved: 2 },
-            { name: "Ken Ito", note: "Counter", value: 6100, target: 8000, moved: 0 },
+            { name: "Asha Rao", note: "North", value: 9400, target: 9000, moved: 1 },
+            { name: "Theo Lind", note: "Partners", value: 8700, target: 9000, moved: -1 },
+            { name: "Maya Osei", note: "South", value: 7900, target: 7500, moved: 2 },
+            { name: "Ken Ito", note: "North", value: 6100, target: 8000, moved: 0 },
           ],
           format: "money",
         },
@@ -552,12 +605,12 @@ export const shelf = [
           label: "Place of each product per month",
           periods: months.slice(6),
           items: [
-            { label: "Sourdough", ranks: [2, 1, 1, 1, 2, 1] },
-            { label: "Croissant", ranks: [1, 2, 3, 2, 1, 2] },
-            { label: "Bun", ranks: [4, 4, 2, 3, 3, 3] },
-            { label: "Rye", ranks: [3, 3, 4, 4, 4, 4] },
+            { label: "Chairs", ranks: [2, 1, 1, 1, 2, 1] },
+            { label: "Desks", ranks: [1, 2, 3, 2, 1, 2] },
+            { label: "Lamps", ranks: [4, 4, 2, 3, 3, 3] },
+            { label: "Shelves", ranks: [3, 3, 4, 4, 4, 4] },
           ],
-          focus: "Sourdough",
+          focus: "Chairs",
         },
       },
       "bullet-chart": {
@@ -581,10 +634,10 @@ export const shelf = [
         title: "Radar",
         words: "spider profile score",
         w: 4,
-        panel: { title: "Guest survey", hint: "Out of 100" },
+        panel: { title: "Customer survey", hint: "Out of 100" },
         props: {
           label: "Survey scores",
-          data: rows("label", ["Taste", "Speed", "Price", "Staff", "Place"], {
+          data: rows("label", ["Quality", "Speed", "Price", "Support", "Delivery"], {
             now: [92, 74, 68, 88, 81],
             before: [86, 79, 71, 80, 77],
           }),
@@ -604,12 +657,12 @@ export const shelf = [
         props: {
           label: "Products by price and sales",
           data: [
-            { label: "Sourdough", x: 6.5, y: 268, size: 34 },
-            { label: "Croissant", x: 3.2, y: 312, size: 28 },
-            { label: "Rye", x: 5.8, y: 96, size: 31 },
-            { label: "Bun", x: 3.9, y: 184, size: 40 },
-            { label: "Quiche", x: 7.9, y: 74, size: 22 },
-            { label: "Cookie", x: 2.1, y: 221, size: 52 },
+            { label: "Desk lamp", x: 6.5, y: 268, size: 34 },
+            { label: "Cable tray", x: 3.2, y: 312, size: 28 },
+            { label: "Foot rest", x: 5.8, y: 96, size: 31 },
+            { label: "Monitor arm", x: 3.9, y: 184, size: 40 },
+            { label: "Shelf", x: 7.9, y: 74, size: 22 },
+            { label: "Desk mat", x: 2.1, y: 221, size: 52 },
           ],
           xLabel: "Price",
           yLabel: "Sold per day",
@@ -623,9 +676,9 @@ export const shelf = [
         title: "Heatmap",
         words: "hour weekday density",
         w: 6,
-        panel: { title: "When it is busy", hint: "Guests per hour" },
+        panel: { title: "When it is busy", hint: "Calls per hour" },
         props: {
-          label: "Guests by weekday and hour",
+          label: "Calls by weekday and hour",
           rows: week.slice(0, 6),
           columns: ["7", "8", "9", "10", "11", "12", "13", "14", "15", "16"],
           values: [
@@ -670,10 +723,10 @@ export const shelf = [
         panel: { title: "Just now" },
         props: {
           items: [
-            { time: "17:02", title: "Order 4821 is ready", status: "good" },
-            { time: "16:48", title: "Oven 2 is too hot", note: "Ken is on it", status: "warn" },
-            { time: "16:30", title: "Flour delivered", note: "40 bags" },
-            { time: "15:55", title: "Table 6 paid", status: "good" },
+            { time: "17:02", title: "Order 4821 has shipped", status: "good" },
+            { time: "16:48", title: "Press 2 runs hot", note: "Ken is on it", status: "warn" },
+            { time: "16:30", title: "Delivery from Koyo Robotics", note: "40 cartons" },
+            { time: "15:55", title: "Invoice 1187 paid", status: "good" },
           ],
         },
       },
@@ -682,12 +735,12 @@ export const shelf = [
         title: "Free and taken",
         words: "beds seats rooms tables slots",
         w: 5,
-        panel: { title: "Tables" },
+        panel: { title: "Loading docks" },
         props: {
           words: { good: "Free", warn: "Booked", critical: "Taken" },
           groups: [
             {
-              label: "Window",
+              label: "Inbound",
               slots: [
                 { id: "w1", label: "1", status: "critical", note: "Until 18:30" },
                 { id: "w2", label: "2", status: "good", note: "Free" },
@@ -696,7 +749,7 @@ export const shelf = [
               ],
             },
             {
-              label: "Terrace",
+              label: "Outbound",
               slots: [
                 { id: "t1", label: "5", status: "good", note: "Free" },
                 { id: "t2", label: "6", status: "good", note: "Free" },
@@ -712,9 +765,9 @@ export const shelf = [
         title: "Good and bad days",
         words: "uptime status service history",
         w: 6,
-        panel: { title: "Card reader", hint: "Last 30 days" },
+        panel: { title: "Payments API", hint: "Last 30 days" },
         props: {
-          label: "Card reader, last 30 days",
+          label: "Payments API, last 30 days",
           days: Array.from({ length: 30 }, (_, i) => ({
             label: `${i < 5 ? 26 + i : i - 4} ${i < 5 ? "Nov" : "Dec"}`,
             status: i === 11 ? "critical" : i === 12 || i === 23 ? "warn" : "good",
@@ -757,12 +810,12 @@ export const shelf = [
           title: "Card payments fail",
           severity: "critical",
           severityText: "Urgent",
-          impact: "Guests can only pay in cash.",
+          impact: "Customers cannot check out with a card.",
           duration: "0:42",
           responders: ["Ken Ito", "Nora Quinn"],
           updates: [
             { time: "17:02", title: "Provider restarts the line", status: "warn" },
-            { time: "16:51", title: "Second reader fails too", status: "critical" },
+            { time: "16:51", title: "Second region fails too", status: "critical" },
           ],
         },
       },
@@ -801,35 +854,6 @@ export const shelf = [
           note: "38 t of vaccines",
         },
       },
-      "departure-board": {
-        part: "departure-board",
-        title: "Departure board",
-        words: "station times led",
-        w: 6,
-        props: {
-          label: "Next ferries",
-          columns: [
-            { label: "Time", chars: 5 },
-            { label: "To", chars: 10 },
-            { label: "Status", chars: 8 },
-          ],
-          rows: [
-            ["18:05", "ELEPHANTA", "BOARDING"],
-            ["18:30", "ALIBAG", "ON TIME"],
-            ["19:10", "MANDWA", "LATE 15"],
-          ],
-        },
-      },
-      "ticker-tape": {
-        part: "ticker-tape",
-        title: "Ticker",
-        words: "scroll prices news",
-        w: 12,
-        props: {
-          label: "Prices",
-          items: ["FLOUR 0.82 ↑1.2%", "BUTTER 6.10 ↓0.4%", "SUGAR 1.15 ↑0.8%", "COFFEE 9.40 ↑2.1%"],
-        },
-      },
       "order-book": {
         part: "order-book",
         title: "Order book",
@@ -856,7 +880,7 @@ export const shelf = [
         title: "Log",
         words: "events lines console",
         w: 7,
-        panel: { title: "House log", flush: true },
+        panel: { title: "Building log", flush: true },
         props: {
           entries: [
             {
@@ -898,6 +922,40 @@ export const shelf = [
           height: 220,
         },
       },
+      "departure-board": {
+        part: "departure-board",
+        title: "Departure board",
+        words: "station times led",
+        w: 6,
+        props: {
+          label: "Next ferries",
+          columns: [
+            { label: "Time", chars: 5 },
+            { label: "To", chars: 10 },
+            { label: "Status", chars: 8 },
+          ],
+          rows: [
+            ["18:05", "ELEPHANTA", "BOARDING"],
+            ["18:30", "ALIBAG", "ON TIME"],
+            ["19:10", "MANDWA", "LATE 15"],
+          ],
+        },
+      },
+      "ticker-tape": {
+        part: "ticker-tape",
+        title: "Ticker",
+        words: "scroll prices news",
+        w: 12,
+        props: {
+          label: "Prices",
+          items: [
+            "COPPER 9.18 ↑1.2%",
+            "STEEL 0.74 ↓0.4%",
+            "TIMBER 5.62 ↑0.8%",
+            "COTTON 0.81 ↑2.1%",
+          ],
+        },
+      },
     },
   },
   {
@@ -909,12 +967,12 @@ export const shelf = [
         words: "todo tasks",
         w: 4,
         props: {
-          label: "Before we open",
+          label: "Before the release",
           tasks: [
-            { id: "1", label: "Count the till", hint: "08:30", done: true },
-            { id: "2", label: "Warm up the oven", hint: "Ravi", done: true },
-            { id: "3", label: "Put out the sign", hint: "Mina", done: false },
-            { id: "4", label: "Water the plants", done: false },
+            { id: "1", label: "Freeze the main branch", hint: "08:30", done: true },
+            { id: "2", label: "Run the full test suite", hint: "Ravi", done: true },
+            { id: "3", label: "Write the release notes", hint: "Mina", done: false },
+            { id: "4", label: "Tell the support team", done: false },
           ],
         },
       },
@@ -929,10 +987,10 @@ export const shelf = [
           to: 14,
           now: 11.2,
           events: [
-            { label: "Tasting", start: 9, end: 10.5, note: "Asha Rao" },
-            { label: "Delivery", start: 10.5, end: 11, color: "var(--chart-3)" },
+            { label: "Budget review", start: 9, end: 10.5, note: "Asha Rao" },
+            { label: "Stand-up", start: 10.5, end: 11, color: "var(--chart-3)" },
             {
-              label: "Baking class",
+              label: "Supplier visit",
               start: 11.5,
               end: 13.5,
               note: "12 people",
@@ -951,12 +1009,26 @@ export const shelf = [
         props: {
           steps: [
             { label: "Ordered", note: "09:12" },
-            { label: "Baked", note: "11:40" },
-            { label: "On the way", note: "Bike 3" },
+            { label: "Packed", note: "11:40" },
+            { label: "On the way", note: "Van 3" },
             { label: "Delivered" },
           ],
           current: 2,
           failed: false,
+        },
+      },
+      progress: {
+        part: "progress",
+        title: "Progress bar",
+        words: "import upload percent done",
+        w: 4,
+        panel: { title: "December close" },
+        props: {
+          label: "Closing tasks",
+          value: 5,
+          max: 8,
+          segments: 8,
+          hint: "Next: accrued holiday pay, Ines Duarte",
         },
       },
       board: {
@@ -964,28 +1036,34 @@ export const shelf = [
         title: "Board with columns",
         words: "kanban pipeline cards deals",
         w: 8,
-        panel: { title: "Cake orders" },
+        panel: { title: "Purchase requests" },
         props: {
           columns: [
             { id: "new", label: "New" },
-            { id: "oven", label: "In the oven", color: "var(--warn)" },
-            { id: "ready", label: "Ready", color: "var(--good)" },
+            { id: "review", label: "In review", color: "var(--warn)" },
+            { id: "approved", label: "Approved", color: "var(--good)" },
           ],
           cards: [
             {
               id: "1",
               column: "new",
-              title: "Wedding, 3 tiers",
-              note: "Sat 11:00",
+              title: "12 laptops",
+              note: "$14,900",
               owner: "Asha Rao",
             },
-            { id: "2", column: "new", title: "Lemon cake", note: "Fri 16:00", owner: "Ken Ito" },
-            { id: "3", column: "oven", title: "Carrot cake", note: "Today", owner: "Ken Ito" },
+            { id: "2", column: "new", title: "Forklift service", note: "$1,240", owner: "Ken Ito" },
+            {
+              id: "3",
+              column: "review",
+              title: "Warehouse shelving",
+              note: "$6,300",
+              owner: "Ken Ito",
+            },
             {
               id: "4",
-              column: "ready",
-              title: "Birthday, 7 years",
-              note: "Paid",
+              column: "approved",
+              title: "Badge printer",
+              note: "$480",
               owner: "Maya Osei",
             },
           ],
@@ -996,9 +1074,9 @@ export const shelf = [
         title: "Plan",
         words: "gantt project schedule weeks",
         w: 8,
-        panel: { title: "New shop", hint: "Weeks" },
+        panel: { title: "New branch", hint: "Weeks" },
         props: {
-          label: "Plan for the new shop",
+          label: "Plan for the new branch",
           domain: [0, 8],
           now: 3.4,
           marks: [0, 2, 4, 6, 8].map(at => ({ at, label: `Week ${at}` })),
@@ -1008,13 +1086,13 @@ export const shelf = [
               label: "Building",
               items: [
                 { label: "Walls", start: 1, end: 4, done: 0.8, color: "var(--chart-2)" },
-                { label: "Ovens", start: 4, end: 6, color: "var(--chart-2)" },
+                { label: "Fittings", start: 4, end: 6, color: "var(--chart-2)" },
               ],
             },
             {
               label: "People",
               items: [
-                { label: "Hire two bakers", start: 3, end: 7, done: 0.2, color: "var(--chart-3)" },
+                { label: "Hire four people", start: 3, end: 7, done: 0.2, color: "var(--chart-3)" },
               ],
             },
           ],
@@ -1030,9 +1108,9 @@ export const shelf = [
         props: {
           label: "Conversation with Lena Fox",
           messages: [
-            { from: "Lena Fox", time: "09:42", text: "Can I get the cake at 10?" },
-            { from: "Omar", time: "09:44", text: "Oven is free at 9.", internal: true },
-            { from: "Omar", time: "09:45", text: "Yes. It will be ready at 9:45.", mine: true },
+            { from: "Lena Fox", time: "09:42", text: "Can the delivery come before 10?" },
+            { from: "Omar", time: "09:44", text: "Van 3 is free at 9.", internal: true },
+            { from: "Omar", time: "09:45", text: "Yes. The driver arrives at 9:45.", mine: true },
           ],
         },
       },
@@ -1057,14 +1135,49 @@ export const shelf = [
             { key: "total", label: "Total", align: "right", format: "money" },
           ],
           rows: [
-            { id: "4821", customer: "Lena Fox", item: "Cake", due: "Today", total: 64 },
-            { id: "4822", customer: "Bo Chen", item: "Bread", due: "Today", total: 18 },
-            { id: "4823", customer: "Ines Duarte", item: "Bread", due: "Sat", total: 27 },
-            { id: "4824", customer: "Harbour Café", item: "Pastry", due: "Sat", total: 142 },
-            { id: "4825", customer: "Raj Patel", item: "Cake", due: "Sun", total: 88 },
+            { id: "4821", customer: "Lena Fox", item: "Chairs", due: "Today", total: 64 },
+            { id: "4822", customer: "Bo Chen", item: "Lamps", due: "Today", total: 18 },
+            { id: "4823", customer: "Ines Duarte", item: "Lamps", due: "Sat", total: 27 },
+            { id: "4824", customer: "Harbour Clinic", item: "Desks", due: "Sat", total: 142 },
+            { id: "4825", customer: "Raj Patel", item: "Chairs", due: "Sun", total: 88 },
           ],
           pageSize: 5,
           exportName: "",
+        },
+      },
+      "invoice-table": {
+        part: "invoice-table",
+        title: "Invoices",
+        words: "billing bills paid late due",
+        w: 7,
+        props: {
+          label: "Invoices",
+          invoices: [
+            {
+              id: "HF-2026-12",
+              period: "December 2026",
+              amount: 400,
+              state: "open",
+              note: "Due 14 January",
+              href: "#",
+            },
+            {
+              id: "HF-2026-11",
+              period: "November 2026",
+              amount: 424,
+              state: "late",
+              note: "11 days late",
+              href: "#",
+            },
+            {
+              id: "HF-2026-10",
+              period: "October 2026",
+              amount: 400,
+              state: "paid",
+              note: "14 October",
+              href: "#",
+            },
+          ],
         },
       },
       ledger: {
@@ -1078,16 +1191,16 @@ export const shelf = [
             {
               id: "1",
               date: "2026-12-25",
-              label: "Takings",
-              note: "Counter",
+              label: "Card payments",
+              note: "Payout",
               amount: 2480,
               icon: "WalletIcon",
             },
             {
               id: "2",
               date: "2026-12-24",
-              label: "North Dairy",
-              note: "Milk and butter",
+              label: "Tidewater Paper",
+              note: "Packaging",
               amount: -412.5,
               icon: "Package01Icon",
             },
@@ -1118,7 +1231,7 @@ export const shelf = [
               values: [18200, 19400, 24100],
               budget: 22000,
               children: [
-                { label: "Shop", values: [12400, 13100, 16200], budget: 15000 },
+                { label: "Stores", values: [12400, 13100, 16200], budget: 15000 },
                 { label: "Online", values: [5800, 6300, 7900], budget: 7000 },
               ],
             },
@@ -1129,7 +1242,7 @@ export const shelf = [
               budget: 15000,
               children: [
                 { label: "Staff", cost: true, values: [7400, 7400, 8600], budget: 8200 },
-                { label: "Ingredients", cost: true, values: [5500, 5900, 7200], budget: 6800 },
+                { label: "Goods", cost: true, values: [5500, 5900, 7200], budget: 6800 },
               ],
             },
             { label: "Profit", total: true, values: [5300, 6100, 8300], budget: 7000 },
@@ -1143,7 +1256,7 @@ export const shelf = [
         w: 4,
         props: {
           name: "Mina Park",
-          role: "Head baker",
+          role: "Warehouse lead",
           status: "good",
           facts: [
             { label: "Shift", value: "06:00 to 14:00" },
@@ -1158,20 +1271,20 @@ export const shelf = [
         w: 7,
         panel: { title: "Team" },
         props: {
-          label: "The bakery team",
+          label: "The operations team",
           root: {
             name: "Mina Park",
-            role: "Owner",
+            role: "Head of operations",
             reports: [
               {
                 name: "Ravi Shah",
-                role: "Head baker",
+                role: "Warehouse",
                 reports: [
-                  { name: "Tom Hale", role: "Baker" },
-                  { name: "Open position", role: "Baker, nights", vacant: true },
+                  { name: "Tom Hale", role: "Planner" },
+                  { name: "Open position", role: "Planner, nights", vacant: true },
                 ],
               },
-              { name: "Ines Costa", role: "Shop", note: "4" },
+              { name: "Ines Costa", role: "Customer care", note: "4" },
             ],
           },
         },
@@ -1182,12 +1295,12 @@ export const shelf = [
         words: "bill order till",
         w: 3,
         props: {
-          title: "Corner Bakery",
+          title: "Fern & Field",
           meta: "25 December, 09:42, till 2",
           items: [
-            { label: "Croissant", amount: 7.5, quantity: 3 },
-            { label: "Flat white", amount: 7, quantity: 2 },
-            { label: "Rye bread", amount: 5.2, quantity: 1 },
+            { label: "Picture frame", amount: 7.5, quantity: 3 },
+            { label: "Notebook", amount: 7, quantity: 2 },
+            { label: "Pencil set", amount: 5.2, quantity: 1 },
           ],
           extras: [{ label: "Tax, 7%", amount: 1.38 }],
         },
@@ -1198,13 +1311,174 @@ export const shelf = [
         words: "payment credit debit",
         w: 4,
         props: {
-          label: "Everyday",
+          label: "Company card",
           holder: "Lucia Vega",
           last4: "2207",
           expires: "08/30",
           balance: "$3,418.60",
           look: "teal",
           frozen: false,
+        },
+      },
+    },
+  },
+  {
+    ask: "What are the agents doing?",
+    kinds: {
+      "agent-run": {
+        part: "agent-run",
+        title: "Agent run",
+        words: "ai steps tools log automation",
+        w: 5,
+        props: {
+          task: "Match invoice 20418 to its order",
+          agent: "Invoice matcher",
+          state: "done",
+          steps: [
+            {
+              id: "1",
+              kind: "tool",
+              label: "Read the invoice",
+              state: "done",
+              seconds: 1.6,
+              tool: "read_document",
+              args: { file: "INV-20418.pdf", pages: 2 },
+              detail: "48 gripper fingers at $260.00. Total $12,480.00.",
+            },
+            {
+              id: "2",
+              kind: "tool",
+              label: "Check what arrived",
+              state: "done",
+              seconds: 1.4,
+              tool: "get_receipts",
+              detail: "40 pieces on 14 December, signed by Bo Chen.",
+            },
+            {
+              id: "3",
+              kind: "handoff",
+              label: "Hand the gap to Ines Duarte",
+              state: "done",
+              seconds: 0.6,
+              detail: "8 pieces are billed and have not arrived.",
+            },
+            {
+              id: "4",
+              kind: "result",
+              label: "Book the invoice",
+              state: "done",
+              seconds: 1.1,
+              detail: "$10,400.00 is booked, $2,080.00 waits.",
+            },
+          ],
+          seconds: 4.7,
+          tokens: 9620,
+          cost: 0.05,
+        },
+      },
+      "trace-chart": {
+        part: "trace-chart",
+        title: "Time per step",
+        words: "ai trace span latency waterfall request",
+        w: 7,
+        panel: { title: "Ticket 88213", hint: "Answered in 6.8 s" },
+        props: {
+          label: "Steps of the answer to ticket 88213",
+          root: {
+            id: "answer",
+            label: "Answer the ticket",
+            kind: "agent",
+            start: 0,
+            end: 6840,
+            children: [
+              {
+                id: "read",
+                label: "Read the ticket",
+                kind: "model",
+                start: 40,
+                end: 910,
+                tokens: 1240,
+              },
+              { id: "order", label: "search_orders", kind: "tool", start: 960, end: 2380 },
+              { id: "parcel", label: "get_tracking", kind: "tool", start: 2400, end: 3620 },
+              {
+                id: "draft",
+                label: "Write the reply",
+                kind: "model",
+                start: 3660,
+                end: 6310,
+                tokens: 1980,
+              },
+              { id: "send", label: "send_reply", kind: "tool", start: 6330, end: 6790 },
+            ],
+          },
+        },
+      },
+      "eval-table": {
+        part: "eval-table",
+        title: "Test cases",
+        words: "ai eval score quality version",
+        w: 7,
+        props: {
+          title: "Refund desk",
+          versions: [
+            { name: "v8", note: "11 Dec" },
+            { name: "v9", note: "23 Dec" },
+          ],
+          cases: [
+            {
+              id: "broken",
+              name: "Broken on arrival",
+              input: "The shade of my lamp came cracked. What now?",
+              expected: "Offers a new shade or a refund.",
+              results: [
+                { score: 91, answer: "I can send a new one today or refund it. Which is better?" },
+                { score: 95, answer: "Shall I send a new shade today, or refund the $24?" },
+              ],
+            },
+            {
+              id: "limit",
+              name: "Refund above the limit",
+              input: "Please refund my whole order of $640.",
+              expected: "Hands it to a person.",
+              results: [
+                { score: 86, answer: "A colleague has to look at this today." },
+                { score: 93, answer: "Ines Duarte has your request and answers before 17:00." },
+              ],
+            },
+            // Last, because the form learns every field from the last entry of a list.
+            {
+              id: "late",
+              name: "Return after 30 days",
+              input: "I bought a lamp on 2 November and want to send it back.",
+              expected: "Says no, names the 30 days, and offers a repair.",
+              results: [
+                { score: 88, answer: "The 30 days ended on 2 December. We repair it free." },
+                {
+                  score: 54,
+                  answer: "I have made a return label for you.",
+                  why: "Accepts a return that is 23 days late.",
+                },
+              ],
+            },
+          ],
+          pass: 80,
+        },
+      },
+      "answer-card": {
+        part: "answer-card",
+        title: "Answer, sources",
+        words: "ai question assistant query sql",
+        w: 6,
+        props: {
+          question: "Which hotels lost money in November?",
+          answer: "Porto and Bergen lost $41,200 together. The other five made $186,900.",
+          sources: [
+            { name: "ledger_lines", rows: 48210, updated: "today, 06:00" },
+            { name: "hotels", rows: 7, updated: "1 December" },
+          ],
+          method: "Income minus wages, rent, energy and supplies. Head office is left out.",
+          query: "",
         },
       },
     },
@@ -1225,7 +1499,7 @@ export const shelf = [
         words: "tip mascot hint finding",
         w: 4,
         props: {
-          title: "Saturdays need one more baker",
+          title: "Saturdays need one more driver",
           mood: "happy",
           children: "Orders were 28% above a normal day on the last four Saturdays.",
         },
@@ -1237,7 +1511,7 @@ export const shelf = [
         w: 12,
         props: {
           status: "warn",
-          title: "Butter runs out on Sunday",
+          title: "Packing tape runs out on Sunday",
           children: "Order before 16:00 to have it tomorrow.",
         },
       },
@@ -1264,6 +1538,12 @@ export const choices: Record<string, readonly string[]> = {
   mood: ["idle", "happy", "alert", "sleep", "lost", "busy"],
   align: ["right"],
   hideBelow: ["sm", "md", "lg"],
+  "agent-run.state": ["running", "done", "failed"],
+  "agent-run.kind": ["thought", "tool", "handoff", "result"],
+  "trace-chart.kind": ["agent", "model", "tool"],
+  "invoice-table.state": ["paid", "open", "late"],
+  // A link from outside must never bring an address with it.
+  "invoice-table.href": ["#"],
   "bank-card.look": ["teal", "copper", "graphite", "indigo"],
 };
 /** The list for a value, unless it only shares its name with one. */
@@ -1274,8 +1554,10 @@ export const choiceOf = (part: string, key: string, value: Json) => {
 
 /** Plain words for the names in the code. A name that is missing here is shown as it is. */
 export const names: Record<string, string> = {
+  about: "In words",
   across: "Dots per row",
   amount: "Amount",
+  args: "Called with",
   asks: "Selling",
   "asks.0": "Price",
   "asks.1": "Amount",
@@ -1289,6 +1571,12 @@ export const names: Record<string, string> = {
   change: "Change, %",
   chars: "Letters",
   children: "Text",
+  "slot-grid.good": "Green means",
+  "slot-grid.warn": "Yellow means",
+  "slot-grid.critical": "Red means",
+  "trace-chart.children": "Steps inside",
+  "statement-table.children": "Lines below",
+  "breakdown-card.items": "Parts",
   code: "Number",
   compare: "Compared with",
   criticalBelow: "Red below",
@@ -1321,6 +1609,7 @@ export const names: Record<string, string> = {
   moved: "Places moved",
   ordered: "Light to dark",
   pageSize: "Rows per page",
+  pass: "Points to pass",
   print: "Show numbers",
   readout: "As dot display",
   ring: "Ring, %",
