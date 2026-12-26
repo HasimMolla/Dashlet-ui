@@ -11,16 +11,7 @@ import { Board, useNear } from "@/components/site/live";
 import { DevicePicker, Scaled, Window, type Device } from "@/components/site/window";
 import { cn } from "@/lib/utils";
 
-const shown = [
-  "saas",
-  "sales",
-  "accounting",
-  "healthcare",
-  "logistics",
-  "support",
-  "retail",
-  "cloud",
-];
+const shown = ["saas", "crm", "erp", "admin", "assistant", "healthcare", "logistics", "retail"];
 
 /** The finished screens, running, at the size of a desktop, a tablet or a phone. */
 export function Boards() {

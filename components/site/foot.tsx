@@ -34,7 +34,7 @@ const columns = [
   {
     label: "Industries",
     links: [
-      ...["saas", "sales", "accounting", "healthcare", "retail", "manufacturing"].map(slug => ({
+      ...["saas", "admin", "crm", "erp", "healthcare", "retail"].map(slug => ({
         label: dashboards.find(d => d.slug === slug)!.title,
         href: `/industries/${slug}`,
       })),
