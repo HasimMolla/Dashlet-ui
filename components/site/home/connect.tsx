@@ -76,7 +76,12 @@ function Session() {
         className="bg-background grid grid-cols-6 gap-2.5 border-t p-3 max-sm:grid-cols-2 sm:p-4"
         inert
       >
-        <StatCard className={from(6, "col-span-2 max-sm:col-span-1")} label="Open" value="$658K" />
+        <StatCard
+          className={from(6, "col-span-2 max-sm:col-span-1")}
+          label="Open"
+          value="$658K"
+          delta={6.4}
+        />
         <StatCard
           className={from(7, "col-span-2 max-sm:col-span-1")}
           label="Win rate"
@@ -88,6 +93,9 @@ function Session() {
           className={from(8, "col-span-2 max-sm:hidden")}
           label="Time to close"
           value="34 days"
+          delta={-3}
+          deltaSuffix=" days"
+          good="down"
         />
         <Panel title="Pipeline" className={from(9, "col-span-4 max-sm:col-span-2")}>
           <FunnelChart
