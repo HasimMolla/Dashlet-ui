@@ -193,7 +193,7 @@ export function useDrag({
       const hold = landed.current?.id === id ? landed.current : undefined;
       const from = hold ?? before.current.get(id);
       if (!from) {
-        el.animate({ opacity: [0, 1], scale: [0.94, 1] }, { duration: 220, easing: "ease-out" });
+        el.animate({ opacity: [0, 1], scale: [0.98, 1] }, { duration: 160, easing: "ease-out" });
         continue;
       }
       if (from.x === to.x && from.y === to.y) continue;
@@ -201,7 +201,7 @@ export function useDrag({
       el.getAnimations().forEach(a => a.id === "glide" && a.cancel());
       el.animate(
         { transform: [`translate(${from.x + e - to.x}px, ${from.y + f - to.y}px)`, "none"] },
-        { id: "glide", duration: 280, easing: "cubic-bezier(.2,.8,.2,1)" },
+        { id: "glide", duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" },
       );
     }
     before.current = now;

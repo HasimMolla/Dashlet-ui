@@ -52,6 +52,13 @@ import {
   UserIcon,
   WalletIcon,
   WaterDropletIcon,
+  BotIcon,
+  NotificationBellOnIcon,
+  EnvelopeIcon,
+  KeyLeftIcon,
+  GitBranchIcon,
+  MedicinePillCapsuleIcon,
+  FilterFunnelIcon,
 } from "@pikaicons/core-free";
 
 /** The icons people can pick in the playground. The first one is used when a name is unknown. */
@@ -107,7 +114,14 @@ export const icons = {
   LayerThreeIcon,
   ShieldCheckIcon,
   RocketShipIcon,
-  SparkleAi01Icon,
+  BotIcon,
+  NotificationBellOnIcon,
+  EnvelopeIcon,
+  KeyLeftIcon,
+  GitBranchIcon,
+  MedicinePillCapsuleIcon,
+  FilterFunnelIcon,
   Settings01Icon,
+  SparkleAi01Icon,
 };
 export const iconNames = Object.keys(icons);
