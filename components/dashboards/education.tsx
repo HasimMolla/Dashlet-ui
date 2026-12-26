@@ -5,7 +5,6 @@ import { PikaIcon } from "@pikaicons/react";
 import { EnvelopeIcon } from "@pikaicons/core-free";
 import { MONTHS } from "@/lib/demo";
 import { number, percent, sum, type Status } from "@/lib/dashlet";
-import { Avatar } from "@/components/dashlet/avatar";
 import { Badge } from "@/components/dashlet/badge";
 import { BarChart } from "@/components/dashlet/bar-chart";
 import { Button } from "@/components/dashlet/button";
@@ -18,6 +17,7 @@ import { Panel } from "@/components/dashlet/panel";
 import { Progress } from "@/components/dashlet/progress";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Select } from "@/components/dashlet/select";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* Each class: pupils, how many are away today, usual attendance. */
 // prettier-ignore
@@ -77,6 +77,11 @@ const years = ["All", "7", "8", "9", "10"];
 const yearOf = (id: string) => id.replace(/\D/g, "");
 
 export default function Education(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Nora Quinn",
+    email: "nora@lindenfield.example",
+    company: "Lindenfield School",
+  });
   const [year, setYear] = React.useState("All");
   const [id, setId] = React.useState("p1");
   const [steps, setSteps] = React.useState<Record<string, string>>({});
@@ -110,7 +115,7 @@ export default function Education(props: DashboardProps) {
           Lindenfield School
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           items: ["Today", "Pupils", "Timetable", "Marks", "Messages"].map(label => ({
             label,
@@ -119,8 +124,8 @@ export default function Education(props: DashboardProps) {
             badge: label === "Timetable" ? missing : 0,
           })),
         },
-      ]}
-      account={<Avatar name="Nora Quinn" size="sm" />}
+      ])}
+      {...pages.frame}
       title="Last day of term"
       description="Friday 25 December 2026, 11:20"
       actions={
