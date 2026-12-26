@@ -29,7 +29,6 @@ import { Slider } from "@/components/dashlet/slider";
 import { Sparkline } from "@/components/dashlet/sparkline";
 import { Tabs } from "@/components/dashlet/tabs";
 import { TickMeter } from "@/components/dashlet/tick-meter";
-import { TickerTape } from "@/components/dashlet/ticker-tape";
 import { useTick } from "@/components/dashboards/use-tick";
 
 const nav = [
@@ -96,7 +95,7 @@ function history(stock: Stock, span: Span) {
     const day = `${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
     const open = close - 2.2 * (reach() - swing * stock.price * (stock.day > 0 ? 0.45 : 0.54));
     const [low, high] = [Math.min(open, close) - reach(), Math.max(open, close) + reach()];
-    const label = hours < 24 ? `${String(at.getUTCHours()).padStart(2, "0")}:00` : day;
+    const label = hours < 4 ? `${String(at.getUTCHours()).padStart(2, "0")}:00` : day;
     const candle = { label, open, high, low, close, volume: 30 + random() * 90 };
     close = open;
     return candle;
@@ -198,14 +197,14 @@ function Ticket({ symbol, last, held, cash, onSend }: TicketProps) {
         <Button
           disabled={!(cost > 0 && cost <= cash)}
           onClick={() => send("Buy")}
-          className="bg-good-text"
+          className="[--primary:var(--good-text)]"
         >
           Buy {shares}
         </Button>
         <Button
           disabled={!(cost > 0 && shares <= held)}
           onClick={() => send("Sell")}
-          className="bg-critical-text"
+          className="[--primary:var(--critical-text)]"
         >
           Sell {shares}
         </Button>
@@ -259,13 +258,6 @@ export default function Trading(props: DashboardProps) {
       account={<Avatar name="Theo Lind" size="sm" />}
       {...props}
     >
-      <TickerTape
-        label="Prices"
-        className="rounded-none border-b"
-        items={stocks.map(
-          s => `${s.id} ${fixed(s.price)} ${s.day > 0 ? "↑" : "↓"}${Math.abs(s.day)}%`,
-        )}
-      />
       <div className="grid flex-1 content-start gap-px text-xs @6xl:grid-cols-[14.5rem_minmax(0,1fr)_16.5rem] @6xl:content-stretch">
         <Panel title="Watchlist" hint="Today" flush bodyClassName="flex">
           <div
