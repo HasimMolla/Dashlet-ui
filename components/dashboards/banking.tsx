@@ -41,10 +41,23 @@ import { Segmented } from "@/components/dashlet/segmented";
 import { Select } from "@/components/dashlet/select";
 import { Switch } from "@/components/dashlet/switch";
 
+/* One hue, quieter for each card. `face` is the colour of the plastic. */
 const cards = [
-  { id: "Everyday", last4: "4821", expires: "09/29", balance: 8214.6, look: "indigo" },
-  { id: "Travel", last4: "7730", expires: "02/28", balance: 1940.25, look: "copper" },
-  { id: "Joint", last4: "1156", expires: "11/30", balance: 14705.57, look: "teal" },
+  { id: "Everyday", last4: "4821", expires: "09/29", balance: 8214.6, face: "var(--blue)" },
+  {
+    id: "Travel",
+    last4: "7730",
+    expires: "02/28",
+    balance: 1940.25,
+    face: "color-mix(in oklab, var(--blue) 45%, var(--muted-foreground))",
+  },
+  {
+    id: "Joint",
+    last4: "1156",
+    expires: "11/30",
+    balance: 14705.57,
+    face: "color-mix(in oklab, var(--blue) 12%, var(--muted-foreground))",
+  },
 ] as const;
 type CardId = (typeof cards)[number]["id"];
 
@@ -234,7 +247,7 @@ export default function Banking({ style, ...props }: DashboardProps) {
                     last4={c.last4}
                     expires={c.expires}
                     balance={money(balances[i], 2)}
-                    look={c.look}
+                    style={{ "--face": c.face } as React.CSSProperties}
                     frozen={frozen.includes(c.id)}
                   />
                   <button
