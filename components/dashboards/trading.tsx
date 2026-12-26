@@ -15,7 +15,6 @@ import {
 import { MONTHS, TODAY, change, noise } from "@/lib/demo";
 import { compact, money, number, percent, sum } from "@/lib/dashlet";
 import { cn } from "@/lib/utils";
-import { Avatar } from "@/components/dashlet/avatar";
 import { Button } from "@/components/dashlet/button";
 import { CandlestickChart } from "@/components/dashlet/candlestick-chart";
 import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
@@ -29,6 +28,7 @@ import { Slider } from "@/components/dashlet/slider";
 import { Sparkline } from "@/components/dashlet/sparkline";
 import { Tabs } from "@/components/dashlet/tabs";
 import { TickMeter } from "@/components/dashlet/tick-meter";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 import { useTick } from "@/components/dashboards/use-tick";
 
 const nav = [
@@ -217,6 +217,11 @@ function Ticket({ symbol, last, held, cash, onSend }: TicketProps) {
 }
 
 export default function Trading(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Theo Lind",
+    email: "theo@larkfield.example",
+    company: "Larkfield",
+  });
   const [symbol, setSymbol] = React.useState("KOYO");
   const [span, setSpan] = React.useState<Span>("4H");
   const [orders, setOrders] = React.useState(waiting);
@@ -254,8 +259,8 @@ export default function Trading(props: DashboardProps) {
       layout="rail"
       mainClassName="flex flex-col p-0 @5xl:p-0"
       brand={<PikaIcon icon={GraphBarLineIcon} className="text-primary-text size-5" />}
-      nav={[{ items: nav }]}
-      account={<Avatar name="Theo Lind" size="sm" />}
+      nav={pages.nav({ Alerts: "notifications", Settings: "settings" }, [{ items: nav }])}
+      {...pages.frame}
       {...props}
     >
       <div className="grid flex-1 content-start gap-px text-xs @6xl:grid-cols-[14.5rem_minmax(0,1fr)_16.5rem] @6xl:content-stretch">
