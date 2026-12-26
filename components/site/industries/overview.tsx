@@ -7,10 +7,11 @@ import { Gallery } from "@/components/site/industries/gallery";
 export function Overview() {
   return (
     <Section className="border-t-0">
+      <div className="pixels pointer-events-none absolute inset-x-0 top-0 h-80 [--fade-at:100%]" />
       <Heading
         as="h1"
         title="A dashboard for your industry"
-        className="sm:pt-20 sm:pb-12"
+        className="relative sm:pt-20 sm:pb-12"
         action={
           <Link href="/playground" className={buttonStyles({ variant: "secondary" })}>
             Build your own instead

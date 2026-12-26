@@ -5,7 +5,7 @@ import { PikaIcon } from "@pikaicons/react";
 import { ArrowRightIcon } from "@pikaicons/core-free";
 import type { dashboards } from "@/config/catalog";
 import { Picked } from "@/components/site/frame";
-import { industryIcons } from "@/components/site/icons";
+import { Art } from "@/components/site/art";
 import { Board, Thumb } from "@/components/site/live";
 import { cn } from "@/lib/utils";
 
@@ -33,9 +33,9 @@ export const ScreenCard = ({
         className="!absolute inset-0 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"
       />
     </div>
-    <div className="flex items-start gap-3 px-3 pt-4 pb-3.5">
-      <span className="bg-card shadow-raised grid size-9 shrink-0 place-items-center rounded-md">
-        <PikaIcon icon={industryIcons[d.slug]} size={17} aria-hidden />
+    <div className="flex items-center gap-4 px-3 py-3">
+      <span className="bg-card shadow-raised grid size-16 shrink-0 place-items-center rounded-lg">
+        <Art name={d.slug} className="size-13" />
       </span>
       <div className="min-w-0">
         <h3 className="text-[15px] leading-5 font-medium">
@@ -51,7 +51,7 @@ export const ScreenCard = ({
         icon={ArrowRightIcon}
         size={16}
         aria-hidden
-        className="text-muted-foreground group-hover:text-foreground mt-0.5 ml-auto shrink-0 transition group-hover:translate-x-0.5"
+        className="text-muted-foreground group-hover:text-foreground ml-auto shrink-0 transition group-hover:translate-x-0.5"
       />
     </div>
   </li>

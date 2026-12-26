@@ -11,6 +11,7 @@ import { components, dashboards, fonts, titleOf } from "@/config/catalog";
 import { site } from "@/config/site";
 import { at, kitOf, partsOf, read, registryItem } from "@/lib/registry";
 import { buttonStyles } from "@/components/dashlet/button";
+import { Art } from "@/components/site/art";
 import { Code } from "@/components/site/code";
 import { Command } from "@/components/site/command";
 import { Step, Steps } from "@/components/site/docs/page";
@@ -48,7 +49,8 @@ export function Detail({ d }: { d: Screen }) {
   return (
     <>
       <Section className="border-t-0">
-        <div className="px-4 pt-8 pb-16 sm:px-10 sm:pt-10 sm:pb-20">
+        <div className="pixels pointer-events-none absolute inset-x-0 top-0 h-80 [--fade-at:100%]" />
+        <div className="relative px-4 pt-8 pb-16 sm:px-10 sm:pt-10 sm:pb-20">
           <nav aria-label="You are here" className="text-muted-foreground text-[13px]">
             <ol className="flex items-center gap-1.5">
               <li>
@@ -69,6 +71,7 @@ export function Detail({ d }: { d: Screen }) {
           </nav>
           <header className="mt-6 mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
             <div>
+              <Art name={d.slug} playing className="mb-5 -ml-2 size-28 sm:size-36" />
               <h1 className="font-display text-[2.5rem] leading-none font-medium tracking-[-0.04em] sm:text-[3.25rem]">
                 {d.title}
               </h1>
