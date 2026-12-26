@@ -17,7 +17,7 @@ import { number, percent, sum, type Status } from "@/lib/dashlet";
 import { ActivityFeed } from "@/components/dashlet/activity-feed";
 import { BarList } from "@/components/dashlet/bar-list";
 import { Button } from "@/components/dashlet/button";
-import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
 import { DataTable, type Column } from "@/components/dashlet/data-table";
 import { Lamp } from "@/components/dashlet/lamp";
 import { LineChart } from "@/components/dashlet/line-chart";
@@ -25,6 +25,7 @@ import { Panel } from "@/components/dashlet/panel";
 import { RouteCard } from "@/components/dashlet/route-card";
 import { Segmented } from "@/components/dashlet/segmented";
 import { TimelineChart } from "@/components/dashlet/timeline-chart";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* Times are hours from midnight today, so 11 is 11:00 and 32 is 08:00 tomorrow. */
 const NOW = 10.5;
@@ -149,6 +150,12 @@ function Stage({ at }: { at: number }) {
 }
 
 export default function Logistics(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Ines Duarte",
+    email: "ines@corvane.example",
+    company: "Corvane Freight",
+    detail: "Antwerp hub",
+  });
   const [filter, setFilter] = React.useState<Filter>("All");
   const [id, setId] = React.useState(shipments[0].id);
   const [told, setTold] = React.useState<string[]>([]);
@@ -219,7 +226,7 @@ export default function Logistics(props: DashboardProps) {
           Corvane Freight
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           items: [
             { label: "Control tower", icon: <PikaIcon icon={LayerTwoIcon} />, active: true },
@@ -236,8 +243,8 @@ export default function Logistics(props: DashboardProps) {
             { label: "Reports", icon: <PikaIcon icon={GraphBarLineIcon} /> },
           ],
         },
-      ]}
-      account={<Account name="Ines Duarte" detail="Antwerp hub" />}
+      ])}
+      {...pages.frame}
       title="Control tower"
       description={`Friday 25 December, 10:30. ${late.length} of ${shipments.length} shipments are late${untold ? `, ${untold} ${untold > 1 ? "customers do" : "customer does"} not know yet` : " and every customer knows"}.`}
       actions={
