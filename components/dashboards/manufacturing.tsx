@@ -12,7 +12,6 @@ import {
 } from "@pikaicons/core-free";
 import { cn } from "@/lib/utils";
 import { number, percent, sum, type Status } from "@/lib/dashlet";
-import { Avatar } from "@/components/dashlet/avatar";
 import { BarChart } from "@/components/dashlet/bar-chart";
 import { BarList } from "@/components/dashlet/bar-list";
 import { Button } from "@/components/dashlet/button";
@@ -22,6 +21,7 @@ import { Lamp } from "@/components/dashlet/lamp";
 import { Panel } from "@/components/dashlet/panel";
 import { Progress } from "@/components/dashlet/progress";
 import { Select } from "@/components/dashlet/select";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* Minutes from the start of the early shift at 06:00. It is 11:20, and the shift ends at 14:00. */
 const NOW = 320;
@@ -145,6 +145,11 @@ const hatch =
   "bg-[repeating-linear-gradient(135deg,var(--input)_0_2px,transparent_2px_6px)] bg-card";
 
 export default function Manufacturing(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Bo Chen",
+    email: "bo@tessel.example",
+    company: "Tessel Pumps",
+  });
   const [line, setLine] = React.useState<string | null>(null);
   const [stops, setStops] = React.useState(stopsToday);
   const [booked, setBooked] = React.useState<string[]>([]);
@@ -175,7 +180,7 @@ export default function Manufacturing(props: DashboardProps) {
           Tessel Pumps
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           items: [
             { label: "Shift", icon: <PikaIcon icon={GridDashboard02Icon} />, active: true },
@@ -186,8 +191,8 @@ export default function Manufacturing(props: DashboardProps) {
             { label: "Reports", icon: <PikaIcon icon={GraphBarLineIcon} /> },
           ],
         },
-      ]}
-      account={<Avatar name="Bo Chen" size="sm" />}
+      ])}
+      {...pages.frame}
       title="Early shift, hall 2"
       description="Friday 25 December, 11:20. Machining A has stood still since 10:50."
       status={
