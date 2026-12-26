@@ -16,13 +16,14 @@ import { MONTHS } from "@/lib/demo";
 import { money, percent, sum, type Status } from "@/lib/dashlet";
 import { Badge } from "@/components/dashlet/badge";
 import { Button } from "@/components/dashlet/button";
-import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
 import { DataTable } from "@/components/dashlet/data-table";
 import { Lamp } from "@/components/dashlet/lamp";
 import { Panel } from "@/components/dashlet/panel";
 import { Progress } from "@/components/dashlet/progress";
 import { Select } from "@/components/dashlet/select";
 import { TimelineChart } from "@/components/dashlet/timeline-chart";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* What each building is worth, and what it costs in a year: insurance, upkeep, staff. */
 const buildings = [
@@ -62,6 +63,12 @@ const endOf = (ends: number) => {
 };
 
 export default function RealEstate(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Theo Lind",
+    email: "theo@corben.example",
+    company: "Corben Lettings",
+    detail: "Portfolio manager",
+  });
   const [paid, setPaid] = React.useState<string[]>([]);
   const [reminded, setReminded] = React.useState<string[]>([]);
   const [offered, setOffered] = React.useState<string[]>([]);
@@ -110,7 +117,7 @@ export default function RealEstate(props: DashboardProps) {
           Corben Lettings
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           items: (
             [
@@ -128,8 +135,8 @@ export default function RealEstate(props: DashboardProps) {
             active: label === "Overview",
           })),
         },
-      ]}
-      account={<Account name="Theo Lind" detail="Portfolio manager" />}
+      ])}
+      {...pages.frame}
       title="December rent"
       description={`${flats.length} flats in ${buildings.length} buildings, Friday 25 December 2026`}
       {...props}
