@@ -15,7 +15,6 @@ import {
 import { cn } from "@/lib/utils";
 import type { Status } from "@/lib/dashlet";
 import { ActivityFeed } from "@/components/dashlet/activity-feed";
-import { Avatar } from "@/components/dashlet/avatar";
 import { Badge } from "@/components/dashlet/badge";
 import { Button } from "@/components/dashlet/button";
 import { Checklist } from "@/components/dashlet/checklist";
@@ -27,6 +26,7 @@ import { Progress } from "@/components/dashlet/progress";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Sparkline } from "@/components/dashlet/sparkline";
 import { TimelineChart } from "@/components/dashlet/timeline-chart";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* One row per bed: number, patient, age, state, why they are here, then pulse, oxygen and
    temperature as [eight hours ago, now], blood pressure and the next medicine. Null is a free bed. */
@@ -102,6 +102,11 @@ const shifts = [
 const clock = (h: number) => `${String(Math.floor(h)).padStart(2, "0")}:${h % 1 ? "30" : "00"}`;
 
 export default function Healthcare(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Maya Osei",
+    email: "maya@brannoc.example",
+    company: "Brannoc Hospital",
+  });
   const [id, setId] = React.useState(1);
   const [show, setShow] = React.useState<"All beds" | "Mine">("All beds");
   const [called, setCalled] = React.useState<number[]>([]);
@@ -136,7 +141,7 @@ export default function Healthcare(props: DashboardProps) {
           <span>Brannoc</span>
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           items: (
             [
@@ -153,8 +158,8 @@ export default function Healthcare(props: DashboardProps) {
             badge: label === "Medicines" ? 1 : 0,
           })),
         },
-      ]}
-      account={<Avatar name="Maya Osei" size="sm" />}
+      ])}
+      {...pages.frame}
       bar={
         <PageBar
           path={[
