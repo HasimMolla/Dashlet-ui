@@ -20,13 +20,14 @@ import { AgentRoster, type Agent } from "@/components/dashlet/agent-roster";
 import { ApprovalCard, type ApprovalCardProps } from "@/components/dashlet/approval-card";
 import { BulletChart } from "@/components/dashlet/bullet-chart";
 import { Button } from "@/components/dashlet/button";
-import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
 import { EvalTable, type EvalCase } from "@/components/dashlet/eval-table";
 import { GoalCard } from "@/components/dashlet/goal-card";
 import { Lamp } from "@/components/dashlet/lamp";
 import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
 import { TraceChart, type Span } from "@/components/dashlet/trace-chart";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* Name, job, state, what it does now, dollars today, percent right without help, tasks in each hour since midnight. */
 const staff: [string, string, Agent["state"], string, number, number, number[]][] = [
@@ -279,6 +280,12 @@ const cases: EvalCase[] = tests.map(([name, input, expected, ...results]) => ({
 type Decision = NonNullable<ApprovalCardProps["decision"]>;
 
 export default function Ai(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Asha Rao",
+    email: "asha@alder.example",
+    company: "Alder Mutual",
+    detail: "Claims operations",
+  });
   const [agents, setAgents] = React.useState(crew);
   const [decisions, setDecisions] = React.useState<Record<string, Decision>>({});
   const [picked, setPicked] = React.useState(requests[0].agent);
@@ -320,7 +327,7 @@ export default function Ai(props: DashboardProps) {
           Alder Mutual
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           label: "Agents",
           items: [
@@ -348,8 +355,8 @@ export default function Ai(props: DashboardProps) {
             { label: "Rules", icon: <PikaIcon icon={Settings01Icon} /> },
           ],
         },
-      ]}
-      account={<Account name="Asha Rao" detail="Claims operations" />}
+      ])}
+      {...pages.frame}
       title="Agents at work"
       description={`Friday 25 December, 11:40. ${number(done)} tasks done today for ${money(cost, 2)}, ${waiting.length || "no"} ${waiting.length === 1 ? "decision waits" : "decisions wait"} for you.`}
       {...props}
