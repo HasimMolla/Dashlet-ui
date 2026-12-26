@@ -1077,7 +1077,7 @@
   "group": "Layout",
   "about": "A link to your repository with the star count beside it.",
   "props": "## github-button\n\n**`GitHubMark`** GitHub's mark, so the button needs no icon set of brands.\n\nAlso takes every prop of <svg>.\n\n**`GitHubButton`** A link to your repository with the star count beside it.\n\n- `href: string`. Address of the repository.\n- `stars?: number`. Star count. Leave it out and only the link shows.\n- `size?: Extract<ButtonSize, \"sm\" | \"md\" | \"lg\">` = `\"md\"`. How big it is.\n\nAlso takes every prop of <a>.",
-  "example": "import { GitHubButton } from \"@/components/dashlet/github-button\";\n\nexport default function Demo() {\n  return (\n    <div className=\"flex flex-wrap items-center justify-center gap-3\">\n      <GitHubButton href=\"https://github.com/HasimMolla/Nirmaan-ui\" />\n      <GitHubButton href=\"https://github.com/HasimMolla/Nirmaan-ui\" stars={12840} size=\"lg\" />\n      <GitHubButton href=\"https://github.com/HasimMolla/Nirmaan-ui\" stars={318} size=\"sm\">\n        Star\n      </GitHubButton>\n    </div>\n  );\n}"
+  "example": "import { GitHubButton } from \"@/components/dashlet/github-button\";\n\nexport default function Demo() {\n  return (\n    <div className=\"flex flex-wrap items-center justify-center gap-3\">\n      <GitHubButton href=\"https://github.com/HasimMolla/Dashlet-ui\" />\n      <GitHubButton href=\"https://github.com/HasimMolla/Dashlet-ui\" stars={12840} size=\"lg\" />\n      <GitHubButton href=\"https://github.com/HasimMolla/Dashlet-ui\" stars={318} size=\"sm\">\n        Star\n      </GitHubButton>\n    </div>\n  );\n}"
  },
  {
   "name": "panel",

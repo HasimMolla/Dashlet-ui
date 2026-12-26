@@ -39,7 +39,7 @@ The [guide](https://dashlet.hasimmolla.in/docs/mcp) has the same step for Codex,
 The skill teaches an agent how to choose the right part and how a good dashboard is laid out. It works without a connection.
 
 ```bash
-npx skills add HasimMolla/Nirmaan-ui
+npx skills add HasimMolla/Dashlet-ui
 ```
 
 ## Work on the library

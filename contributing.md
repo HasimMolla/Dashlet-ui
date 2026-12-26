@@ -1,6 +1,6 @@
 # Contributing
 
-Found a fault, or missing something? [Open an issue](https://github.com/HasimMolla/Nirmaan-ui/issues) first, so nobody does the work twice.
+Found a fault, or missing something? [Open an issue](https://github.com/HasimMolla/Dashlet-ui/issues) first, so nobody does the work twice.
 
 ## Run it
 
