@@ -356,7 +356,7 @@ export function Workspace() {
     <div className="flex h-[calc(100dvh-3.75rem-1px)] flex-col overflow-hidden">
       <h1 className="sr-only">Playground: design a dashboard and take its code</h1>
       <div className="bg-card relative z-40 flex h-12 shrink-0 items-center gap-1 border-b px-2 min-[700px]:px-3">
-        <label className="hover:bg-accent focus-within:bg-accent flex h-8 min-w-0 items-center gap-2 rounded-sm px-2 max-[700px]:flex-1">
+        <label className="hover:bg-accent focus-within:bg-accent focus-within:outline-ring flex h-8 min-w-0 items-center gap-2 rounded-sm px-2 focus-within:outline-2 max-[700px]:flex-1">
           {icon(doc.icon, "size-4 shrink-0 text-primary-text")}
           <input
             aria-label="Name of the dashboard"
