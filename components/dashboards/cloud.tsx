@@ -26,6 +26,7 @@ import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Sparkline } from "@/components/dashlet/sparkline";
 import { UptimeStrip } from "@/components/dashlet/uptime-strip";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* Service, team, requests a minute, usual latency in ms, usual errors in percent, latency limit. */
 const base: [string, string, number, number, number, number][] = [
@@ -139,6 +140,11 @@ const words: Record<Status, string> = {
 type View = "All" | "In trouble";
 
 export default function Cloud(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Ken Ito",
+    email: "ken@northstall.example",
+    company: "Northstall",
+  });
   const [name, setName] = React.useState("checkout-api");
   const [view, setView] = React.useState<View>("All");
   const [measure, setMeasure] = React.useState<"Latency" | "Errors">("Latency");
@@ -172,7 +178,7 @@ export default function Cloud(props: DashboardProps) {
           <span>Northstall</span>
         </>
       }
-      nav={[
+      nav={pages.nav({ Settings: "settings" }, [
         {
           items: [
             { label: "Services", icon: <PikaIcon icon={ServerIcon} />, active: true },
@@ -188,8 +194,8 @@ export default function Cloud(props: DashboardProps) {
             { label: "Settings", icon: <PikaIcon icon={Settings01Icon} /> },
           ],
         },
-      ]}
-      account={<Avatar name="Ken Ito" size="sm" />}
+      ])}
+      {...pages.frame}
       title="Production"
       description={
         bad.length
