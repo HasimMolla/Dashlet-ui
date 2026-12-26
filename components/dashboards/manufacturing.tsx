@@ -3,529 +3,463 @@
 import * as React from "react";
 import { PikaIcon } from "@pikaicons/react";
 import {
+  CalendarCheckIcon,
+  CheckTickCircleIcon,
   ClipboardCheckIcon,
-  MedicalThermometerIcon,
-  PencilScaleIcon,
+  GraphBarLineIcon,
+  GridDashboard02Icon,
   Settings01Icon,
-  ShieldCheckIcon,
-  TroubleshootIcon,
 } from "@pikaicons/core-free";
 import { cn } from "@/lib/utils";
-import { number, sum, type Status } from "@/lib/dashlet";
+import { number, percent, sum, type Status } from "@/lib/dashlet";
 import { Avatar } from "@/components/dashlet/avatar";
 import { BarChart } from "@/components/dashlet/bar-chart";
 import { BarList } from "@/components/dashlet/bar-list";
 import { Button } from "@/components/dashlet/button";
 import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
-import { fieldStyles } from "@/components/dashlet/input";
-import { Iso, project, type Box, type Vec } from "@/components/dashlet/iso";
+import { DataTable, type Column } from "@/components/dashlet/data-table";
 import { Lamp } from "@/components/dashlet/lamp";
 import { Panel } from "@/components/dashlet/panel";
-import { UptimeStrip } from "@/components/dashlet/uptime-strip";
+import { Progress } from "@/components/dashlet/progress";
+import { Select } from "@/components/dashlet/select";
 
-const tint = (color: string, share: number) =>
-  `color-mix(in oklab, var(${color}) ${share}%, var(--card))`;
-const states: Record<Status, { word: string; ink: string; fill: string }> = {
-  good: { word: "Running", ink: "text-primary-text", fill: tint("--primary", 10) },
-  warn: { word: "Slow", ink: "text-warn-text", fill: tint("--warn", 45) },
-  critical: { word: "Stopped", ink: "text-critical-text", fill: tint("--critical", 45) },
-  idle: { word: "Waiting", ink: "text-muted-foreground", fill: "var(--card)" },
-};
+/* Minutes from the start of the early shift at 06:00. It is 11:20, and the shift ends at 14:00. */
+const NOW = 320;
+const SHIFT = 480;
+const BREAK = { from: 180, to: 195 };
+const clock = (min: number) =>
+  `${String(6 + Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
-/* The belt runs down one side of the hall, turns a corner and goes up the other. */
-interface Station {
-  name: string;
-  status: Status;
-  turned: boolean;
-  /** Where it stands along the belt, and how much of it it covers. */
-  start: number;
-  length: number;
-}
-const stations: Station[] = [
-  { name: "Press", status: "good", turned: false, start: 0.5, length: 1.5 },
-  { name: "Weld", status: "critical", turned: false, start: 2.8, length: 1.8 },
-  { name: "Wash", status: "idle", turned: false, start: 5.4, length: 2.2 },
-  { name: "Coat", status: "warn", turned: false, start: 8.4, length: 1.7 },
-  { name: "Bake", status: "good", turned: true, start: 0.6, length: 2.6 },
-  { name: "Check", status: "good", turned: true, start: 4, length: 1 },
-  { name: "Pack", status: "good", turned: true, start: 5.9, length: 1.6 },
+/* Name, product, pieces a minute at full speed, pieces made, pieces scrapped. */
+const lines = [
+  { id: "Casting", product: "Pump housing 80", rate: 1.2, made: 304, scrap: 9 },
+  { id: "Machining A", product: "Impeller 80", rate: 1, made: 221, scrap: 4 },
+  { id: "Machining B", product: "Shaft 25", rate: 1, made: 279, scrap: 3 },
+  { id: "Assembly", product: "Pump P80", rate: 0.8, made: 209, scrap: 2 },
+  { id: "Test and pack", product: "Pump P80", rate: 0.9, made: 236, scrap: 5 },
+];
+const REASONS = [
+  "Waiting for material",
+  "Tool broken",
+  "Leak test failed",
+  "Set-up",
+  "Nobody at the line",
+  "Sensor fault",
+];
+/** A stop that runs up to now is still going on. Without a reason it waits for one. */
+const stopsToday: { id: number; line: string; from: number; to: number; reason?: string }[] = [
+  { id: 1, line: "Machining B", from: 12, to: 30, reason: "Set-up" },
+  { id: 2, line: "Casting", from: 40, to: 58, reason: "Waiting for material" },
+  { id: 3, line: "Assembly", from: 70, to: 78 },
+  { id: 4, line: "Machining A", from: 95, to: 131, reason: "Tool broken" },
+  { id: 5, line: "Assembly", from: 140, to: 152, reason: "Waiting for material" },
+  { id: 6, line: "Test and pack", from: 200, to: 224, reason: "Leak test failed" },
+  { id: 7, line: "Assembly", from: 222, to: 231, reason: "Nobody at the line" },
+  { id: 8, line: "Casting", from: 250, to: 262 },
+  { id: 9, line: "Machining A", from: 290, to: 320 },
 ];
 
-type Block = [
-  along: number,
-  across: number,
-  up: number,
-  length: number,
-  depth: number,
-  height: number,
-];
-const shapes: Record<string, Block[]> = {
-  Press: [
-    [0, 0, 0, 1.5, 1.6, 0.5],
-    [0, 0, 0.5, 1.5, 0.5, 0.8],
-    [0, 0, 1.3, 1.5, 1.6, 0.7],
-  ],
-  Weld: [
-    [0, 0, 0, 1.8, 1.6, 0.35],
-    [0.6, 0.1, 0.35, 0.5, 0.5, 0.85],
-    [0.65, 0.15, 1.2, 0.4, 1.2, 0.3],
-    [0.75, 1.1, 0.75, 0.2, 0.2, 0.45],
-  ],
-  Wash: [
-    [0, 0.1, 0, 2.2, 1.4, 1],
-    [0.3, 0.4, 1, 0.7, 0.7, 0.35],
-  ],
-  Coat: [
-    [0, 0, 0, 1.7, 1.6, 1.4],
-    [0.3, 0.3, 1.4, 0.4, 0.4, 0.8],
-  ],
-  Bake: [
-    [0, 0.1, 0, 2.6, 1.4, 0.95],
-    [0.3, 0.6, 0.95, 0.35, 0.4, 0.4],
-    [1.1, 0.6, 0.95, 0.35, 0.4, 0.4],
-    [1.9, 0.6, 0.95, 0.35, 0.4, 0.4],
-  ],
-  Check: [
-    [0.3, 0, 0, 0.4, 0.25, 1.3],
-    [0.3, 1.35, 0, 0.4, 0.25, 1.3],
-    [0.3, 0, 1.3, 0.4, 1.6, 0.35],
-  ],
-  Pack: [
-    [0, 0, 0, 1.6, 1.6, 0.15],
-    [0, 0, 0.15, 0.8, 0.8, 0.7],
-    [0.8, 0, 0.15, 0.8, 0.8, 0.7],
-    [0, 0.8, 0.15, 0.8, 0.8, 0.7],
-    [0.8, 0.8, 0.15, 0.8, 0.8, 0.7],
-    [0.4, 0.4, 0.85, 0.8, 0.8, 0.7],
-  ],
-};
-
-const notes: Record<string, string> = {
-  Press: "The tool was changed at 08:36. It has run well since then.",
-  Weld: "The cable of robot 4 broke at 15:06. Bo Chen is fitting a new one, ready at 15:45.",
-  Wash: "No parts are coming from Weld, so the pumps are off.",
-  Coat: "A worn nozzle sprays too little, so the belt runs slower. A new one goes in at 16:00.",
-  Bake: "Steady at 182 °C since 06:40.",
-  Check: "69 parts sent back today, most of them for dents.",
-  Pack: "The next truck leaves at 16:30 with 1,200 parts.",
-};
-const labels = ["Cycle time", "Made today", "Temperature", "Power", "Next service", "In charge"];
-const facts: Record<string, string[]> = {
-  Press: ["7.4 s", "3,474", "38 °C", "42 kW", "12 days", "Ken Ito"],
-  Weld: ["7.8 s", "3,462", "61 °C", "0 kW", "3 days", "Lucia Vega"],
-  Wash: ["7.1 s", "3,451", "44 °C", "2 kW", "27 days", "Eli Stone"],
-  Coat: ["9.4 s", "3,440", "23 °C", "11 kW", "Tomorrow", "Ines Duarte"],
-  Bake: ["7.2 s", "3,431", "182 °C", "88 kW", "40 days", "Ines Duarte"],
-  Check: ["6.8 s", "3,419", "21 °C", "3 kW", "55 days", "Nora Quinn"],
-  Pack: ["7.0 s", "3,350", "20 °C", "6 kW", "18 days", "Theo Lind"],
-};
-
-/* Everything that was not normal this shift, in hours of the day. */
-const [START, NOW] = [6, 15.4];
-const events: { on: string; from: number; to: number; status: Status; cause: string }[] = [
-  { on: "Weld", from: 15.1, to: NOW, status: "critical", cause: "Robot cable" },
-  { on: "Press", from: 11, to: 11.15, status: "critical", cause: "Jam" },
-  { on: "Press", from: 8.2, to: 8.6, status: "critical", cause: "Tool change" },
-  { on: "Wash", from: 15.15, to: NOW, status: "idle", cause: "No parts" },
-  { on: "Coat", from: 13.2, to: NOW, status: "warn", cause: "Worn nozzle" },
-];
-const stops = events.filter(e => e.status === "critical");
-const minutes = (e: { from: number; to: number }) => Math.round((e.to - e.from) * 60);
-const time = (h: number) => new Date(h * 36e5).toISOString().slice(11, 16);
-
-const hours = [388, 402, 240, 405, 411, 338, 396, 408, 391, 40].map((made, i) => ({
-  hour: time(START + i).slice(0, 2),
-  made,
-  short: Math.max(0, (i === 9 ? 160 : 400) - made),
+const orders = [
+  { id: "WO-2231", product: "Pump P80", customer: "Harbor Foods", made: 640, plan: 640, due: 25 },
+  { id: "WO-2234", product: "Pump P80", customer: "North Dairy", made: 412, plan: 520, due: 28 },
+  { id: "WO-2236", product: "Impeller 80", customer: "Stock", made: 510, plan: 900, due: 28 },
+  { id: "WO-2238", product: "Shaft 25", customer: "Volt Garage", made: 730, plan: 800, due: 29 },
+  { id: "WO-2240", product: "Pump P50", customer: "Mint Clinic", made: 0, plan: 260, due: 30 },
+  { id: "WO-2243", product: "Housing 80", customer: "Stock", made: 304, plan: 1200, due: 31 },
+  { id: "WO-2244", product: "Pump P50", customer: "Pinecrest Hotels", made: 0, plan: 180, due: 31 },
+  { id: "WO-2247", product: "Shaft 32", customer: "Quarry & Sons", made: 95, plan: 350, due: 31 },
+  { id: "WO-2249", product: "Pump P80", customer: "Oakline Homes", made: 0, plan: 420, due: 31 },
+].map((o, i) => ({
+  ...o,
+  share: o.made / o.plan,
+  /* Days behind the plan, from the planning run of this morning. */
+  behind: [0, 0, 2, 0, 0, 1, 0, 0, 0][i],
 }));
+type Order = (typeof orders)[number];
 
-/* Overall effectiveness: every step keeps a part of the minutes above it. */
-const steps = [
-  { label: "Shift so far", left: 564, why: "" },
-  { label: "Line runs", left: 513, why: "of stops" },
-  { label: "At full speed", left: 446, why: "too slow" },
-  { label: "Good parts", left: 437, why: "of scrap" },
-];
-const share = (a: number, b: number) => `${((a / b) * 100).toFixed(1)}%`;
-
-const [X, Y, WIDE] = [13.4, 10.9, 3];
-const view = { left: -9.9, top: 1, width: 22, height: 12.4 };
-
-/** A point along the belt, across it and up, in the drawing's own space. */
-const at = (turned: boolean, along: number, across: number, up = 0): Vec =>
-  turned
-    ? [X - WIDE + 0.35 + across, Y - WIDE + 0.3 - along, up]
-    : [along, Y - WIDE + 0.35 + across, up];
-/** Lays text and lines flat on the floor, in the direction of the belt. */
-const flat = (turned: boolean, along: number, across: number) =>
-  `matrix(.866 ${turned ? "-.5 .866 .5" : ".5 -.866 .5"} ${project(at(turned, along, across)).join(" ")})`;
-
-/** Each state also has its own line: crossed out, ruled or dashed. */
-const outline = (w: number, h: number, status: Status) => {
-  const marks = {
-    good: "",
-    idle: "",
-    critical: `L${w} ${h}M${w} 0L0 ${h}`,
-    warn: [1, 2, 3, 4, 5, 6, 7].map(i => `M${(w * i) / 8} 0V${h}`).join(""),
-  };
-  return (
-    <path
-      d={`M0 0H${w}V${h}H0Z${Math.min(w, h) >= 1 ? marks[status] : ""}`}
-      fill="none"
-      stroke="currentColor"
-      vectorEffect="non-scaling-stroke"
-      strokeDasharray={status === "idle" ? "3 3" : undefined}
-      className={cn(states[status].ink, "opacity-70")}
-    />
-  );
-};
-const block = (turned: boolean, b: Block, status: Status, color = states[status].fill): Box => {
-  const [along, across, up, length, depth, h] = b;
-  const [w, d] = turned ? [depth, length] : [length, depth];
-  return {
-    at: at(turned, turned ? along + length : along, across, up),
-    size: [w, d, h],
-    color,
-    top: outline(w, d, status),
-    left: outline(w, h, status),
-    right: outline(d, h, status),
-  };
-};
-
-const white = "var(--background)";
-const belt = (turned: boolean, from: number, to: number) =>
-  block(turned, [from, 0.45, 0, to - from, 0.7, 0.4], "good", "var(--card)");
-const hall: Box[] = [
-  { at: [0, Y - WIDE, -0.12], size: [X, WIDE, 0.12], color: white },
-  { at: [X - WIDE, 0, -0.12], size: [WIDE, Y - WIDE, 0.12], color: white },
-  belt(false, 2, 2.8),
-  belt(false, 4.6, 5.4),
-  belt(false, 7.6, 8.4),
-  belt(false, 10.1, 11.2),
-  belt(false, 11.2, 11.9),
-  belt(true, -0.5, 0.6),
-  belt(true, 3.2, 5.9),
-  block(false, [2.25, 0.62, 0.4, 0.36, 0.36, 0.26], "good", "var(--card)"),
-  block(false, [10.4, 0.62, 0.4, 0.36, 0.36, 0.26], "good", "var(--chart-1)"),
-  block(true, [3.5, 0.62, 0.4, 0.36, 0.36, 0.26], "good", "var(--chart-1)"),
-  block(true, [5.1, 0.62, 0.4, 0.36, 0.36, 0.26], "good", "var(--chart-1)"),
+const services = [
+  { id: "Spindle bearing", machine: "Machining A, mill 2", hours: -6 },
+  { id: "Hydraulic oil", machine: "Casting, press 1", hours: 11 },
+  { id: "Seal of the test tank", machine: "Test and pack", hours: 34 },
+  { id: "Belt of the feeder", machine: "Assembly, station 4", hours: 62 },
 ];
 
-function Line({ chosen, choose }: { chosen: Station; choose: (s: Station) => void }) {
-  const tile: Block = [chosen.start - 0.2, -0.15, 0, chosen.length + 0.4, 2.65, 0];
-  return (
-    <div className="relative">
-      <Iso
-        viewBox={Object.values(view).join(" ")}
-        aria-hidden
-        boxes={[
-          ...hall,
-          block(chosen.turned, tile, "good", tint("--primary", 18)),
-          ...stations.flatMap(s =>
-            shapes[s.name].map(([along, ...rest]) => ({
-              ...block(s.turned, [s.start + along, ...rest], s.status),
-              group: { onClick: () => choose(s), className: "cursor-pointer" },
-            })),
-          ),
-        ]}
-      >
-        {stations.map(s => (
-          <g key={s.name} transform={flat(s.turned, s.start, 2.05)}>
-            <text className="fill-foreground text-[0.44px] font-medium">{s.name}</text>
-            <text y={0.4} className={cn("fill-current text-[0.32px]", states[s.status].ink)}>
-              {states[s.status].word}
-            </text>
-          </g>
-        ))}
-        {[X, Y].map((length, i) => (
-          <g key={i} transform={flat(!!i, i ? -2.7 : 0, 3.1)} className="text-primary-text">
-            <path
-              d={`M0-.2v.4M${length}-.2v.4M0 0h${length / 2 - 0.8}m1.6 0h${length / 2 - 0.8}`}
-              stroke="currentColor"
-              vectorEffect="non-scaling-stroke"
-            />
-            <text
-              x={length / 2}
-              y={0.12}
-              textAnchor="middle"
-              className="fill-current text-[0.36px]"
-            >
-              {Math.round(length * 1.2)} m
-            </text>
-          </g>
-        ))}
-      </Iso>
-      {stations.map((s, i) => {
-        const top = Math.max(...shapes[s.name].map(b => b[2] + b[5]));
-        const [x, y] = project(at(s.turned, s.start + s.length / 2, 0.8, top));
-        return (
-          <button
-            key={s.name}
-            type="button"
-            aria-pressed={s === chosen}
-            aria-label={`${s.name}, ${states[s.status].word.toLowerCase()}`}
-            onClick={() => choose(s)}
-            className={cn(
-              "border-primary-text after:bg-primary-text absolute grid size-6 -translate-x-1/2 -translate-y-[calc(100%+12px)] place-items-center rounded-full border text-xs font-medium transition-colors after:absolute after:top-full after:h-3 after:w-px",
-              s === chosen
-                ? "bg-primary text-primary-foreground"
-                : "bg-background text-primary-text hover:bg-soft",
-            )}
-            style={{
-              left: `${(((x - view.left) / view.width) * 100).toFixed(2)}%`,
-              top: `${(((y - view.top) / view.height) * 100).toFixed(2)}%`,
-            }}
-          >
-            {i + 1}
-          </button>
-        );
-      })}
-    </div>
-  );
+/* Good pumps leaving the last line in each hour so far. It should be 46. The last hour has 20 minutes. */
+const byHour = [50, 47, 49, 35, 38, 12].map((made, i) => ({ hour: clock(i * 60), made }));
+
+const orderColumns: Column<Order>[] = [
+  { key: "id", label: "Order" },
+  { key: "product", label: "Product" },
+  { key: "customer", label: "For", hideBelow: "md" },
+  {
+    key: "share",
+    label: "Made",
+    hideBelow: "sm",
+    cell: o => (
+      <span className="flex items-center gap-3">
+        <Progress
+          aria-label={`${o.id} made`}
+          value={o.made}
+          max={o.plan}
+          className="w-24 shrink-0"
+        />
+        <span className="font-figure text-xs">
+          {number(o.made)} <span className="text-muted-foreground">of {number(o.plan)}</span>
+        </span>
+      </span>
+    ),
+  },
+  { key: "due", label: "Due", align: "right", format: (d: number) => `${d} Dec` },
+  {
+    key: "behind",
+    label: "State",
+    cell: o => (
+      <Lamp status={o.behind ? "warn" : o.made ? "good" : "idle"}>
+        {o.behind
+          ? `${o.behind} ${o.behind > 1 ? "days" : "day"} behind`
+          : o.share === 1
+            ? "Done"
+            : o.made
+              ? "On plan"
+              : "Not started"}
+      </Lamp>
+    ),
+  },
+];
+
+/** The three factors of equipment effectiveness for one line, or for all of them together. */
+function factors(name: string | null, stops: typeof stopsToday) {
+  const chosen = lines.filter(l => !name || l.id === name);
+  const planned = NOW - (BREAK.to - BREAK.from);
+  const ran = (line: string) =>
+    planned - sum(stops.filter(s => s.line === line).map(s => s.to - s.from));
+  const made = sum(chosen.map(l => l.made));
+  const possible = sum(chosen.map(l => l.rate * ran(l.id)));
+  const available = sum(chosen.map(l => ran(l.id))) / (planned * chosen.length);
+  const speed = made / possible;
+  const good = 1 - sum(chosen.map(l => l.scrap)) / made;
+  return { available, speed, good, total: available * speed * good };
 }
 
-function Details({ station }: { station: Station }) {
-  const tens = Array.from({ length: 57 }, (_, i) => {
-    const from = START + i / 6;
-    const event = events.find(e => e.on === station.name && e.from < from + 1 / 6 && e.to > from);
-    return {
-      label: time(from),
-      status: event?.status ?? "good",
-      note: event?.cause ?? "Running",
-    } as const;
-  });
-  return (
-    <Panel className="bg-background" bodyClassName="flex flex-col" aria-live="polite">
-      <div className="flex items-center gap-3">
-        <span className="bg-primary text-primary-foreground grid size-8 place-items-center rounded-full text-sm font-medium">
-          {stations.indexOf(station) + 1}
-        </span>
-        <h3 className="text-xl font-medium tracking-tight">{station.name}</h3>
-        <Lamp status={station.status} className="ml-auto">
-          {states[station.status].word}
-        </Lamp>
-      </div>
-      <p className="mt-3 min-h-10 text-[13px] leading-5 text-pretty">{notes[station.name]}</p>
-      <dl className="-mx-4 my-4 grid grid-cols-2 border-t border-dashed">
-        {labels.map((label, i) => (
-          <div key={label} className="border-b border-dashed px-4 py-3 odd:border-r">
-            <dt className="text-muted-foreground text-xs">{label}</dt>
-            <dd className="mt-1 text-[17px] leading-6">{facts[station.name][i]}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mb-2 flex justify-between text-xs">
-        This shift{" "}
-        <span className="text-muted-foreground">
-          {time(START)} to {time(NOW)}
-        </span>
-      </p>
-      <UptimeStrip label={`${station.name} this shift`} days={tens} />
-      <div className="mt-auto flex gap-2 pt-5">
-        <Button size="sm">Call maintenance</Button>
-        <Button size="sm" variant="ghost">
-          Open the manual
-        </Button>
-      </div>
-    </Panel>
-  );
-}
-
-function Effectiveness() {
-  return (
-    <div className="grid h-full gap-x-8 gap-y-6 @4xl:grid-cols-[12rem_1fr]">
-      <div>
-        <div className="font-display text-[52px] leading-none font-medium tracking-tighter">
-          {share(steps[3].left, steps[0].left)}
-        </div>
-        <p className="text-muted-foreground mt-4 text-[13px] leading-5 text-pretty">
-          The three shares on the right, multiplied. Slow work costs the most today.
-        </p>
-      </div>
-      <ol className="flex flex-col justify-between gap-3 text-[13px]">
-        {steps.map((s, i) => {
-          const above = steps[i - 1]?.left ?? s.left;
-          return (
-            <li key={s.label}>
-              <div className="mb-1 flex gap-4">
-                <span>{s.label}</span>
-                <span className="text-muted-foreground ml-auto">{s.left} min</span>
-                <span className="w-14 text-right font-medium">{i ? share(s.left, above) : ""}</span>
-              </div>
-              <div className="flex h-6 text-xs">
-                <span
-                  className="border-primary-text/70 bg-primary/10 border"
-                  style={{ width: share(s.left, steps[0].left) }}
-                />
-                {i > 0 && (
-                  <>
-                    <span
-                      className="border-critical-text bg-hatch border border-l-0 border-dashed [--border:var(--critical-text)]"
-                      style={{ width: share(above - s.left, steps[0].left) }}
-                    />
-                    <span className="text-critical-text self-center pl-2 whitespace-nowrap">
-                      {above - s.left} min {s.why}
-                    </span>
-                  </>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}
-
-function Note() {
-  const [signed, setSigned] = React.useState(false);
-  return (
-    <div className="flex h-full flex-col gap-3">
-      <textarea
-        aria-label="Note for the next shift"
-        rows={7}
-        readOnly={signed}
-        defaultValue={`Weld: robot 4 gets a new cable, ready at 15:45. Start at half speed.
-Coat: change the nozzle at 16:00. The new one is on shelf C2.
-Pack: truck at 16:30, 1,200 parts.`}
-        className={cn(fieldStyles, "read-only:bg-soft h-auto flex-1 resize-none py-2 leading-5")}
-      />
-      <div className="flex items-center gap-3 text-[13px]">
-        <Button
-          size="sm"
-          variant={signed ? "secondary" : "primary"}
-          onClick={() => setSigned(!signed)}
-        >
-          {signed ? "Change it" : "Sign off"}
-        </Button>
-        <span role="status" className="text-muted-foreground">
-          {signed ? "Signed by Raj Patel, 15:24" : "Not signed yet"}
-        </span>
-      </div>
-    </div>
-  );
-}
+const hatch =
+  "bg-[repeating-linear-gradient(135deg,var(--input)_0_2px,transparent_2px_6px)] bg-card";
 
 export default function Manufacturing(props: DashboardProps) {
-  const [chosen, choose] = React.useState(stations[1]);
+  const [line, setLine] = React.useState<string | null>(null);
+  const [stops, setStops] = React.useState(stopsToday);
+  const [booked, setBooked] = React.useState<string[]>([]);
+
+  const now = factors(line, stops);
+  const open = stops.filter(s => !s.reason);
+  const minutes = REASONS.map(label => ({
+    label,
+    value: sum(stops.filter(s => s.reason === label).map(s => s.to - s.from)),
+  }));
+  const unknown = sum(open.map(s => s.to - s.from));
+  const sorted = [...minutes, { label: "No reason yet", value: unknown }]
+    .filter(r => r.value)
+    .sort((a, b) => b.value - a.value);
 
   return (
     <DashboardShell
-      data-color="blue"
-      data-font="mono"
-      data-cards="dashed"
+      data-color="orange"
+      data-font="instrument"
+      data-cards="cell"
       layout="top"
-      mainClassName="bg-squares [--good:var(--primary)] [--border:color-mix(in_oklab,var(--primary)_13%,var(--background))] [--input:color-mix(in_oklab,var(--primary)_38%,var(--background))]"
+      spacing="tight"
       brand={
         <>
-          <PikaIcon icon={PencilScaleIcon} className="text-primary-text size-5" /> Shopfloor
+          <span className="bg-foreground text-background grid size-6 shrink-0 place-items-center rounded-sm text-[13px] font-semibold">
+            T
+          </span>
+          Tessel Pumps
         </>
       }
       nav={[
         {
           items: [
-            { label: "Line", icon: <PikaIcon icon={Settings01Icon} />, active: true },
-            { label: "Repairs", icon: <PikaIcon icon={TroubleshootIcon} />, badge: 1 },
-            { label: "Quality", icon: <PikaIcon icon={ClipboardCheckIcon} /> },
-            { label: "Climate", icon: <PikaIcon icon={MedicalThermometerIcon} /> },
-            { label: "Safety", icon: <PikaIcon icon={ShieldCheckIcon} /> },
+            { label: "Shift", icon: <PikaIcon icon={GridDashboard02Icon} />, active: true },
+            { label: "Orders", icon: <PikaIcon icon={ClipboardCheckIcon} /> },
+            { label: "Quality", icon: <PikaIcon icon={CheckTickCircleIcon} />, badge: 1 },
+            { label: "Maintenance", icon: <PikaIcon icon={Settings01Icon} />, badge: 4 },
+            { label: "Planning", icon: <PikaIcon icon={CalendarCheckIcon} /> },
+            { label: "Reports", icon: <PikaIcon icon={GraphBarLineIcon} /> },
           ],
         },
       ]}
-      account={<Avatar name="Raj Patel" size="sm" />}
-      title="Line 2, morning shift"
-      description="Friday, 25 December, 15:24. 34 people until 16:00"
-      actions={
+      account={<Avatar name="Bo Chen" size="sm" />}
+      title="Early shift, hall 2"
+      description="Friday 25 December, 11:20. Machining A has stood still since 10:50."
+      status={
         <>
-          <span className="text-muted-foreground px-2 text-[13px]">
-            214 days without an accident
-          </span>
-          <Button size="sm" variant="danger">
-            Stop the line
-          </Button>
+          <span>Machine data of 11:20</span>
+          <span>Shift ends at 14:00</span>
+          <span className="@xl:ml-auto">Shift lead: Bo Chen</span>
         </>
       }
       {...props}
     >
-      <div className="grid pr-px pb-px *:-mr-px *:-mb-px @5xl:grid-cols-[2fr_1fr]">
-        <Panel flush>
-          <Line chosen={chosen} choose={choose} />
-          <p className="text-muted-foreground px-4 pb-4 text-[13px] @3xl:absolute @3xl:top-4 @3xl:right-4 @3xl:p-0 @3xl:text-right">
-            <span className="text-foreground font-display block text-4xl font-medium tracking-tighter">
-              {number(sum(hours.map(h => h.made)))}
-            </span>
-            parts made, 341 behind plan
-          </p>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 px-4 pb-4 text-xs @3xl:absolute @3xl:bottom-0 @3xl:left-0 @3xl:flex-col">
-            {(["good", "warn", "critical", "idle"] as const).map(status => (
-              <li key={status} className="flex items-center gap-2">
-                <svg viewBox="0 0 2 1" className="h-3.5 w-7 overflow-visible" aria-hidden>
-                  <rect width={2} height={1} fill={states[status].fill} />
-                  {outline(2, 1, status)}
-                </svg>
-                {states[status].word}
-                <span className="text-muted-foreground">
-                  {stations.filter(s => s.status === status).length}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-        <Details station={chosen} />
-
-        <Panel className="bg-background" title="Overall effectiveness" hint="Goal 85%">
-          <Effectiveness />
-        </Panel>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-px @3xl:grid-cols-2 @5xl:grid-cols-3">
         <Panel
-          className="bg-background"
-          title="Stops today"
-          hint={`${sum(stops.map(minutes))} minutes`}
+          title="Lines"
+          hint="Running and stopped since 06:00"
+          flush
+          className="@3xl:col-span-2 @5xl:col-span-3 @max-3xl:[&>footer]:hidden"
+          footer={
+            <span className="flex flex-wrap gap-x-5 gap-y-1">
+              {[
+                ["bg-foreground/18", "Running"],
+                ["bg-critical", "Stopped"],
+                ["bg-warn", "Stopped, no reason yet"],
+                [`${hatch} ring-1 ring-input ring-inset`, "Break"],
+              ].map(([look, word]) => (
+                <span key={word} className="flex items-center gap-1.5">
+                  <span className={cn("size-2.5 rounded-[2px]", look)} aria-hidden /> {word}
+                </span>
+              ))}
+            </span>
+          }
         >
-          <ul className="-mx-2">
-            {stops.map(e => (
-              <li key={e.from}>
-                <button
-                  type="button"
-                  onClick={() => choose(stations.find(s => s.name === e.on)!)}
-                  className="hover:bg-accent flex h-8 w-full items-center gap-3 px-2 text-left text-[13px]"
-                >
-                  <span className="text-muted-foreground text-xs">{time(e.from)}</span>
-                  {e.cause}
-                  <span className="text-muted-foreground">{e.on}</span>
-                  <span className="ml-auto text-xs">{minutes(e)} min</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="text-muted-foreground mt-4 mb-2.5 text-xs">Minutes lost this week</p>
-          <BarList
-            items={[
-              { label: "Robot faults", value: 142 },
-              { label: "No parts", value: 96 },
-              { label: "Tool change", value: 71 },
-              { label: "Jams", value: 38 },
-            ]}
-          />
+          <table className="w-full text-[13px]">
+            <caption className="sr-only">Lines of hall 2 in this shift</caption>
+            <thead className="text-muted-foreground text-xs">
+              <tr className="*:h-8 *:px-3 *:font-medium">
+                <th scope="col" className="text-left">
+                  Line
+                </th>
+                <th scope="col" className="hidden w-3/5 @3xl:table-cell">
+                  <span className="font-figure flex justify-between font-normal" aria-hidden>
+                    {[0, 120, 240, 360, 480].map(m => (
+                      <span key={m}>{clock(m)}</span>
+                    ))}
+                  </span>
+                  <span className="sr-only">Stops</span>
+                </th>
+                <th scope="col" className="text-left">
+                  Now
+                </th>
+                <th scope="col" className="text-right">
+                  Made
+                </th>
+                <th scope="col" className="hidden text-right @xl:table-cell">
+                  OEE
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y border-t">
+              {lines.map(l => {
+                const mine = stops.filter(s => s.line === l.id);
+                const still = mine.find(s => s.to === NOW);
+                const target = Math.round(l.rate * (NOW - 15) * 0.85);
+                return (
+                  <tr
+                    key={l.id}
+                    onClick={() => setLine(line === l.id ? null : l.id)}
+                    className={cn(
+                      "hover:bg-muted/60 cursor-pointer transition-colors *:h-14 *:px-3",
+                      line === l.id && "bg-soft hover:bg-soft",
+                    )}
+                  >
+                    <th scope="row" className="text-left font-normal whitespace-nowrap">
+                      <button
+                        type="button"
+                        aria-pressed={line === l.id}
+                        className="block font-medium hover:underline"
+                      >
+                        {l.id}
+                      </button>
+                      <span className="text-muted-foreground text-xs">{l.product}</span>
+                    </th>
+                    <td className="hidden @3xl:table-cell">
+                      <span className="bg-foreground/5 relative block h-6 overflow-hidden rounded-xs">
+                        <span
+                          className="bg-foreground/18 absolute inset-y-0 left-0"
+                          style={{ width: `${(NOW / SHIFT) * 100}%` }}
+                        />
+                        {[{ ...BREAK, id: 0, reason: "Break" }, ...mine].map(s => (
+                          <span
+                            key={s.id}
+                            title={`${s.reason ?? "No reason yet"}, ${clock(s.from)} to ${clock(s.to)}`}
+                            className={cn(
+                              "absolute inset-y-0",
+                              !s.id ? hatch : s.reason ? "bg-critical" : "bg-warn",
+                            )}
+                            style={{
+                              left: `${(s.from / SHIFT) * 100}%`,
+                              width: `${((s.to - s.from) / SHIFT) * 100}%`,
+                            }}
+                          />
+                        ))}
+                      </span>
+                      <span className="sr-only">
+                        {mine
+                          .map(s => `${clock(s.from)} to ${clock(s.to)}, ${s.reason ?? "unknown"}`)
+                          .join("; ")}
+                      </span>
+                    </td>
+                    <td>
+                      <Lamp status={still ? "critical" : "good"}>
+                        {still ? `Stopped ${still.to - still.from} min` : "Running"}
+                      </Lamp>
+                    </td>
+                    <td className="font-figure text-right text-xs whitespace-nowrap">
+                      {l.made}
+                      <span className="text-muted-foreground"> / {target}</span>
+                    </td>
+                    <td className="font-figure hidden text-right text-xs @xl:table-cell">
+                      {percent(factors(l.id, stops).total * 100)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </Panel>
 
-        <Panel className="bg-background" title="Parts per hour">
-          <BarChart
-            label="Parts per hour"
-            data={hours}
-            x="hour"
-            stacked
-            height={220}
-            domain={[0, 450]}
-            series={[
-              { key: "made", label: "Made" },
-              { key: "short", label: "Short of the plan", color: "var(--input)" },
-            ]}
-            reference={{ value: 400, label: "Plan" }}
+        <Panel
+          title="Equipment effectiveness"
+          hint={line ?? "All lines"}
+          action={
+            line && (
+              <Button size="sm" variant="ghost" onClick={() => setLine(null)}>
+                All lines
+              </Button>
+            )
+          }
+        >
+          <p className="flex items-baseline gap-2">
+            <span className="font-display text-[28px] leading-none font-medium tracking-tight tabular-nums">
+              {percent(now.total * 100, 1)}
+            </span>
+            <span className="text-muted-foreground text-xs">target 75%</span>
+          </p>
+          <dl className="mt-5 space-y-4 text-[13px]">
+            {(
+              [
+                ["Availability", now.available, 90, "time it ran"],
+                ["Performance", now.speed, 95, "speed while it ran"],
+                ["Quality", now.good, 98, "pieces without a fault"],
+              ] as const
+            ).map(([name, value, target, note]) => (
+              <div key={name}>
+                <dt className="mb-1.5 flex items-baseline gap-2">
+                  {name}
+                  <span className="text-muted-foreground text-xs">{note}</span>
+                  <span className="font-figure ml-auto text-xs">{percent(value * 100, 1)}</span>
+                </dt>
+                <dd className="bg-foreground/8 relative h-2 rounded-full">
+                  <span
+                    className="bg-chart-1 absolute inset-y-0 left-0 rounded-full transition-[width] duration-200 motion-reduce:transition-none"
+                    style={{ width: `${value * 100}%` }}
+                  />
+                  <span
+                    className="bg-foreground absolute -inset-y-0.5 w-0.5"
+                    style={{ left: `${target}%` }}
+                    title={`Target ${target}%`}
+                  />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+
+        <Panel
+          title="Stops without a reason"
+          hint={open.length ? `${open.length} open, ${unknown} min` : "None"}
+        >
+          {open.length ? (
+            <ul className="-my-2 divide-y text-[13px]">
+              {open.map(s => (
+                <li key={s.id} className="flex items-center gap-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-medium">{s.line}</div>
+                    <div className="text-muted-foreground font-figure text-xs">
+                      {clock(s.from)} to {s.to === NOW ? "now" : clock(s.to)}, {s.to - s.from} min
+                    </div>
+                  </div>
+                  <Select
+                    label={`Reason for the stop of ${s.line} at ${clock(s.from)}`}
+                    size="sm"
+                    inline
+                    className="w-40 shrink-0"
+                    value=""
+                    onChange={e =>
+                      setStops(
+                        stops.map(x => (x.id === s.id ? { ...x, reason: e.target.value } : x)),
+                      )
+                    }
+                    options={[{ value: "", label: "Choose a reason" }, ...REASONS]}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="flex flex-col items-start gap-3 text-[13px]">
+              <Lamp status="good">Every stop of this shift has a reason.</Lamp>
+              <Button size="sm" variant="secondary" onClick={() => setStops(stopsToday)}>
+                Start again
+              </Button>
+            </div>
+          )}
+        </Panel>
+        <Panel title="Why the lines stopped" hint="Minutes in this shift">
+          <BarList items={sorted} format={v => `${v} min`} />
+        </Panel>
+
+        <Panel
+          title="Orders against plan"
+          flush
+          className="@3xl:order-last @3xl:col-span-2 @5xl:order-none"
+        >
+          <DataTable
+            label="Orders against plan"
+            rows={orders}
+            columns={orderColumns}
+            sort={{ key: "due" }}
           />
         </Panel>
-        <Panel className="bg-background" title="Note for the next shift" hint="To Sana Malik">
-          <Note />
-        </Panel>
+        <div className="grid min-w-0 gap-px">
+          <Panel title="Pumps an hour" hint="Test and pack">
+            <BarChart
+              label="Good pumps in each hour"
+              data={byHour}
+              x="hour"
+              series={[{ key: "made", label: "Pumps" }]}
+              highlight={(_, i) => i < 5}
+              reference={{ value: 46, label: "Plan" }}
+              height={150}
+            />
+          </Panel>
+          <Panel title="Maintenance due" hint="In running hours" flush>
+            <ul className="divide-y text-[13px]">
+              {services.map(s => {
+                const status: Status = s.hours < 0 ? "critical" : s.hours < 24 ? "warn" : "idle";
+                const on = booked.includes(s.id);
+                return (
+                  <li key={s.id} className="flex items-center gap-3 px-3 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-medium">{s.id}</div>
+                      <div className="text-muted-foreground truncate text-xs">{s.machine}</div>
+                    </div>
+                    <Lamp status={on ? "good" : status} className="text-xs">
+                      {on ? "Sat, 07:00" : s.hours < 0 ? `${-s.hours} h over` : `${s.hours} h left`}
+                    </Lamp>
+                    <Button
+                      size="sm"
+                      variant={on ? "ghost" : "secondary"}
+                      className="w-16"
+                      onClick={() =>
+                        setBooked(on ? booked.filter(b => b !== s.id) : [...booked, s.id])
+                      }
+                    >
+                      {on ? "Undo" : "Book"}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          </Panel>
+        </div>
       </div>
     </DashboardShell>
   );
