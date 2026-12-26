@@ -8,6 +8,8 @@ interface NavLink {
   active?: boolean;
   /** A count that needs attention. */
   badge?: number;
+  /** For a page that changes in place, such as a tab without an address. */
+  onClick?: () => void;
 }
 export interface NavItem extends NavLink {
   icon: React.ReactNode;
@@ -199,6 +201,7 @@ const Views = ({ items }: { items: NavLink[] }) => (
         <Tag
           key={t.label}
           {...(t.href ? { href: t.href } : { type: "button" as const })}
+          onClick={t.onClick}
           aria-current={t.active ? "page" : undefined}
           className="text-muted-foreground hover:text-foreground aria-[current]:border-primary aria-[current]:text-foreground flex shrink-0 items-center gap-1.5 border-b-2 border-transparent pb-2.5 font-medium focus-visible:-outline-offset-2"
         >
@@ -338,7 +341,7 @@ export function DashboardShell({
               {bar}
             </div>
           )}
-          <div className={cn("min-w-0 flex-1 p-(--edge) @5xl:p-6", mainClassName)}>
+          <div className={cn("min-w-0 grow p-(--edge) @5xl:p-6", mainClassName)}>
             {(title || actions) && (
               <header className="flex flex-wrap items-center gap-x-4 gap-y-3 pb-5">
                 <div className="min-w-0">
