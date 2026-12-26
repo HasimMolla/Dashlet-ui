@@ -39,6 +39,7 @@ export function TimelineChart({
   format = String,
   className,
 }: TimelineChartProps) {
+  const id = React.useId();
   const [ref, width] = useWidth(720);
   const [tip, bind] = useTip();
   const names = Math.min(140, Math.max(...rows.map(r => r.label.length)) * 7.2 + 14);
@@ -99,10 +100,10 @@ export function TimelineChart({
                         { label: "", value: `${format(item.start)} – ${format(item.end)}` },
                       ])}
                     >
-                      <clipPath id={`nz-lane-${r}-${i}`}>
+                      <clipPath id={`${id}-${r}-${i}`}>
                         <rect x={x} y={y + 6} width={w} height={lane - 12} rx={4} />
                       </clipPath>
-                      <g clipPath={`url(#nz-lane-${r}-${i})`}>
+                      <g clipPath={`url(#${id}-${r}-${i})`}>
                         <rect
                           x={x}
                           y={y + 6}
@@ -128,7 +129,7 @@ export function TimelineChart({
                           dy="0.35em"
                           className="fill-foreground text-[11px] font-medium"
                         >
-                          {w > 40 && item.label}
+                          {w > item.label.length * 6 + 14 && item.label}
                         </text>
                       </g>
                     </g>
