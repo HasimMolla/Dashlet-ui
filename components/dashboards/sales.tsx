@@ -18,7 +18,7 @@ import { ActivityFeed } from "@/components/dashlet/activity-feed";
 import { Badge } from "@/components/dashlet/badge";
 import { Board } from "@/components/dashlet/board";
 import { Button } from "@/components/dashlet/button";
-import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
 import { DataTable } from "@/components/dashlet/data-table";
 import { Lamp } from "@/components/dashlet/lamp";
 import { Leaderboard } from "@/components/dashlet/leaderboard";
@@ -28,6 +28,7 @@ import { Popover } from "@/components/dashlet/popover";
 import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Steps } from "@/components/dashlet/steps";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* `chance` is how often a deal in this stage closes before the month ends. */
 const stages = [
@@ -110,6 +111,12 @@ const moved = (d: Deal, stage: number): Deal => ({
 });
 
 export default function Sales(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: theo,
+    email: "theo@closer.example",
+    company: "Closer",
+    detail: "Head of sales",
+  });
   const [deals, setDeals] = React.useState(start);
   const [view, setView] = React.useState("Everyone");
   const [picked, setPicked] = React.useState("Tidewater Bank");
@@ -162,7 +169,7 @@ export default function Sales(props: DashboardProps) {
           Closer
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           items: [
             { label: "Pipeline", icon: <PikaIcon icon={LayoutGridStackLeftIcon} />, active: true },
@@ -172,8 +179,8 @@ export default function Sales(props: DashboardProps) {
             { label: "Results", icon: <PikaIcon icon={TrophyIcon} /> },
           ],
         },
-      ]}
-      account={<Account name={theo} detail="Head of sales" />}
+      ])}
+      {...pages.frame}
       title="December pipeline"
       description={`Six days left, ${gap}`}
       actions={
