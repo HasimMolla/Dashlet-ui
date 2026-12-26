@@ -15,7 +15,7 @@ import {
 import { money, moneyShort, number, sum } from "@/lib/dashlet";
 import { cn } from "@/lib/utils";
 import { AnswerCard, type AnswerCardProps } from "@/components/dashlet/answer-card";
-import { Avatar, AvatarGroup } from "@/components/dashlet/avatar";
+import { AvatarGroup } from "@/components/dashlet/avatar";
 import { BarChart } from "@/components/dashlet/bar-chart";
 import { BarList } from "@/components/dashlet/bar-list";
 import { Button } from "@/components/dashlet/button";
@@ -26,6 +26,7 @@ import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Switch } from "@/components/dashlet/switch";
 import { Textarea } from "@/components/dashlet/textarea";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 const grey = "color-mix(in oklab, var(--muted-foreground) 45%, var(--card))";
 /* Takings per day, this week and the one before. */
@@ -194,6 +195,11 @@ const unfold = (card: HTMLElement | null) =>
   card?.querySelector("details")?.setAttribute("open", "");
 
 export default function Assistant(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Lucia Vega",
+    email: "lucia@halden.example",
+    company: "Halden Coffee",
+  });
   const [chats, setChats] = React.useState(history);
   const [chatId, setChatId] = React.useState(1);
   const [busy, setBusy] = React.useState(false);
@@ -247,7 +253,7 @@ export default function Assistant(props: DashboardProps) {
           <span>Halden Coffee</span>
         </>
       }
-      nav={[
+      nav={pages.nav({ Settings: "settings" }, [
         {
           items: [
             { label: "Ask", icon: <PikaIcon icon={ChatIcon} />, active: true },
@@ -256,8 +262,8 @@ export default function Assistant(props: DashboardProps) {
             { label: "Settings", icon: <PikaIcon icon={Settings01Icon} /> },
           ],
         },
-      ]}
-      account={<Avatar name="Lucia Vega" size="sm" />}
+      ])}
+      {...pages.frame}
       {...props}
     >
       <Segmented
