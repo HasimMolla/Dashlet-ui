@@ -2,6 +2,10 @@ import type { dashboards } from "@/config/catalog";
 
 /** What people come to each screen to find out. Shown at the top of its page. */
 export const questions: Record<(typeof dashboards)[number]["slug"], string[]> = {
+  admin: ["Who has access, and with which role?", "Is sign-in safe enough?", "Who changed what?"],
+  crm: ["Who needs an answer from us?", "What changed this week?", "What is on offer?"],
+  erp: ["What waits for my decision?", "Where are orders stuck?", "Can we pay for it?"],
+  assistant: ["How did last week go?", "Which shops sell less?", "How was this worked out?"],
   banking: ["How much do I have left?", "Where did the money go?", "How full is the holiday pot?"],
   trading: [
     "What is the price right now?",

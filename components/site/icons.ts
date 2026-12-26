@@ -15,6 +15,10 @@ import {
   RocketShipIcon,
   ServerIcon,
   Settings01Icon,
+  ChatIcon,
+  KeyLeftIcon,
+  LayerThreeIcon,
+  LockCloseIcon,
   ShoppingCartIcon,
   StethoscopeIcon,
   TruckIcon,
@@ -24,6 +28,10 @@ import {
 
 /** One picture for every industry. */
 export const industryIcons: Record<string, IconSvgElement> = {
+  admin: LockCloseIcon,
+  crm: BuildingApartmentTwoIcon,
+  erp: LayerThreeIcon,
+  assistant: ChatIcon,
   banking: CreditCardIcon,
   trading: GraphBarLineIcon,
   accounting: ClipboardCheckIcon,
@@ -33,7 +41,7 @@ export const industryIcons: Record<string, IconSvgElement> = {
   sales: BriefcaseJobIcon,
   healthcare: StethoscopeIcon,
   education: AwardMedalIcon,
-  hotel: BuildingApartmentTwoIcon,
+  hotel: KeyLeftIcon,
   people: UserIcon,
   logistics: TruckIcon,
   manufacturing: Settings01Icon,

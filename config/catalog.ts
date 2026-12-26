@@ -250,9 +250,44 @@ export const looks = [
 ] as const;
 export type Look = (typeof looks)[number]["id"];
 
-export const areas = ["Money", "Selling", "People", "Operations", "Technology"] as const;
+export const areas = [
+  "Business",
+  "Money",
+  "Selling",
+  "People",
+  "Operations",
+  "Technology",
+] as const;
 
 export const dashboards = [
+  {
+    slug: "admin",
+    title: "Admin panel",
+    area: "Business",
+    color: "ink",
+    about: "People, roles, API keys and the audit log of a software workspace.",
+  },
+  {
+    slug: "crm",
+    title: "CRM",
+    area: "Business",
+    color: "blue",
+    about: "Companies in saved views, and the full record of the open one beside the list.",
+  },
+  {
+    slug: "erp",
+    title: "ERP",
+    area: "Business",
+    color: "teal",
+    about: "The day of a company that makes and trades: decisions, orders, stock and cash.",
+  },
+  {
+    slug: "assistant",
+    title: "Ask your data",
+    area: "Business",
+    color: "green",
+    about: "Ask in plain words, check how the answer was worked out, and pin it to a report.",
+  },
   {
     slug: "banking",
     title: "Banking",
