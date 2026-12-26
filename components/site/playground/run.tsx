@@ -77,7 +77,7 @@ export function Run({ doc, width }: { doc: Doc; width: number }) {
     );
   };
 
-  const full = width >= 1280 ? "100%" : width;
+  const full = width > 1000 ? "100%" : width;
   return (
     <div className="flex h-full justify-center p-3 sm:p-5">
       <div ref={frame} className="relative max-w-full" style={{ width: own ?? full }}>

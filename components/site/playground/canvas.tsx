@@ -2,14 +2,15 @@
 
 import * as React from "react";
 import { PikaIcon } from "@pikaicons/react";
-import { CopyIcon, DeleteDustbin01Icon, MinusIcon, PlusIcon } from "@pikaicons/core-free";
+import { ArrowLeftIcon, ArrowRightIcon, CopyIcon, DeleteDustbin01Icon } from "@pikaicons/core-free";
 import { kinds } from "@/config/playground";
-import type { Doc, Tile } from "@/lib/playground";
+import { fileName, type Doc, type Tile } from "@/lib/playground";
 import { cn } from "@/lib/utils";
 import { useWidth } from "@/components/dashlet/chart";
 import { Mascot } from "@/components/dashlet/mascot";
 import type { Drag, useDrag } from "@/components/site/playground/drag";
 import { Piece, Screen } from "@/components/site/playground/screen";
+import { Window } from "@/components/site/window";
 
 export const nameOf = (t: Tile) =>
   String(
@@ -22,17 +23,31 @@ export const nameOf = (t: Tile) =>
       kinds[t.kind].title,
   );
 
-/** The document as a card of its own height, drawn smaller when it does not fit. */
+/* What belongs to the editor stays blue, whatever colour the dashboard has. */
+
+/** The parts of the frame that can be picked like a card. */
+export const regions = {
+  nav: "Navigation",
+  bar: "Top bar",
+  heading: "Heading",
+  status: "Status line",
+} as const;
+export type Region = keyof typeof regions;
+export const isRegion = (id: string | null): id is Region => !!id && Object.hasOwn(regions, id);
+
+/** A page of a fixed width in our window, drawn smaller when it does not fit. `--zoom` tells its content by how much. */
 export function Fit({
   width,
+  doc,
   children,
   className,
 }: {
   width: number;
+  doc: Doc;
   children: React.ReactNode;
   className?: string;
 }) {
-  const [box, room] = useWidth(1000);
+  const [box, room] = useWidth(860);
   const sheet = React.useRef<HTMLDivElement>(null);
   const [height, setHeight] = React.useState(800);
   React.useEffect(() => {
@@ -40,102 +55,156 @@ export function Fit({
     watch.observe(sheet.current!);
     return () => watch.disconnect();
   }, []);
-  const scale = Math.min(1, room / width);
+  // The window around the page is 6px wide on both sides.
+  const scale = Math.min(1, (room - 12) / width);
   return (
     <div ref={box} className={className}>
-      <div className="mx-auto" style={{ width: width * scale, height: height * scale }}>
-        <div
-          ref={sheet}
-          className="origin-top-left"
-          style={{ width, transform: `scale(${scale})`, "--zoom": scale } as React.CSSProperties}
+      <div className="mx-auto" style={{ width: width * scale + 12 }}>
+        <Window
+          address={`${fileName(doc)}.example`}
+          tools={
+            <span className="text-muted-foreground font-figure pr-2 text-xs">
+              {width} px, {Math.round(scale * 100)}%
+            </span>
+          }
+          className="[&>div:last-child]:overflow-visible"
         >
-          {children}
-        </div>
+          <div style={{ height: height * scale }}>
+            <div
+              ref={sheet}
+              className="origin-top-left"
+              style={
+                { width, transform: `scale(${scale})`, "--zoom": scale } as React.CSSProperties
+              }
+            >
+              {children}
+            </div>
+          </div>
+        </Window>
       </div>
     </div>
   );
 }
 
-/** Dash stands on the card that is being changed and walks or jumps to the next one. */
-function Walker({
+const line = "outline-[calc(1.5px/var(--zoom))]";
+const grips = ["top-0 left-0", "top-0 left-full", "top-full left-0", "top-full left-full"];
+/** Four square grips that keep their size, whatever the scale of the page. */
+const Grips = () =>
+  grips.map(g => (
+    <span
+      key={g}
+      aria-hidden
+      className={cn(
+        "bg-card border-primary pointer-events-none absolute z-10 [height:calc(7px/var(--zoom))] [width:calc(7px/var(--zoom))] -translate-1/2 border-[calc(1.5px/var(--zoom))]",
+        g,
+      )}
+    />
+  ));
+
+const tag =
+  "bg-primary text-primary-foreground flex h-6 origin-bottom-left items-center rounded-xs px-1.5 text-[11px] leading-none font-medium whitespace-nowrap";
+
+type Box = { x: number; y: number; w: number; h: number };
+
+/** Buttons over the navigation, the top bar, the heading and the status line. They lie in the grid, behind the cards. */
+function Regions({
   grid,
-  to,
-  tiles,
-  hint,
+  doc,
+  picked,
+  onPick,
 }: {
   grid: React.RefObject<HTMLDivElement | null>;
-  to: string | undefined;
-  tiles: Tile[];
-  hint: boolean;
+  doc: Doc;
+  picked: string | null;
+  onPick: (id: Region) => void;
 }) {
-  const outer = React.useRef<HTMLDivElement>(null);
-  const inner = React.useRef<HTMLDivElement>(null);
-  const at = React.useRef<{ x: number; y: number } | null>(null);
-  const [running, setRunning] = React.useState(false);
-  React.useLayoutEffect(() => {
-    const card = grid.current?.querySelector<HTMLElement>(`[data-tile="${to}"]`);
-    if (!card) return;
-    const next = {
-      x: Math.round(card.offsetLeft + Math.max(card.offsetWidth * 0.62, card.offsetWidth - 230)),
-      y: card.offsetTop,
+  const [boxes, setBoxes] = React.useState<Partial<Record<Region, Box>>>({});
+  React.useEffect(() => {
+    const cards = grid.current!;
+    const main = cards.parentElement!;
+    const shell = cards.closest("[data-color]")!;
+    const all = {
+      nav: [shell.querySelector("[data-nav]")],
+      bar: [main.previousElementSibling],
+      heading: [
+        main.querySelector(":scope > header"),
+        main.querySelector(":scope > nav[aria-label=Views]"),
+      ],
+      status: [main.nextElementSibling],
     };
-    const from = at.current;
-    at.current = next;
-    outer.current!.style.translate = `${next.x}px ${next.y}px`;
-    if (!from || (from.x === next.x && from.y === next.y)) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const [dx, dy] = [from.x - next.x, from.y - next.y];
-    const duration = Math.min(1100, 260 + Math.hypot(dx, dy) * 0.9);
-    const high = Math.min(dy, 0) - (dy ? 46 : 0);
-    inner.current!.style.setProperty("--face", dx > 0 ? "-1" : "1");
-    const walk = outer.current!.animate(
-      { transform: [`translateX(${dx}px)`, "none"] },
-      { duration, easing: "linear" },
-    );
-    inner.current!.animate(
-      { transform: [`translateY(${dy}px)`, `translateY(${high}px)`, "none"] },
-      { duration, easing: dy ? "cubic-bezier(.3,0,.7,1)" : "linear" },
-    );
-    walk.ready.then(
-      () => setRunning(true),
-      () => {},
-    );
-    walk.onfinish = () => setRunning(false);
-    return () => walk.cancel();
-  }, [grid, to, tiles]);
-  return (
-    <div ref={outer} className="pointer-events-none absolute top-0 left-0 z-30 w-11" hidden={!to}>
-      <div ref={inner} className="absolute bottom-0 left-0 w-full">
-        <div className="scale-x-(--face,1)">
-          <Mascot outfit="builder" running={running} className="pointer-events-auto w-full" />
-        </div>
-        {hint && (
-          <p
-            className="bg-foreground text-background absolute bottom-full left-1/2 mb-4 w-max origin-bottom-left rounded-lg rounded-bl-none px-3 py-2 text-[13px]"
-            style={{ scale: "calc(1 / var(--zoom))" }}
-          >
-            Press a card to change it. Drag it to move it.
-          </p>
+    const measure = () => {
+      const g = cards.getBoundingClientRect();
+      const zoom = g.width / cards.offsetWidth || 1;
+      const next: typeof boxes = {};
+      for (const [id, list] of Object.entries(all)) {
+        const rects = list.flatMap(el => (el ? [el.getBoundingClientRect()] : []));
+        if (!rects.length) continue;
+        const [x, y] = [Math.min(...rects.map(r => r.left)), Math.min(...rects.map(r => r.top))];
+        next[id as Region] = {
+          x: (x - g.left) / zoom,
+          y: (y - g.top) / zoom,
+          w: (Math.max(...rects.map(r => r.right)) - x) / zoom,
+          h: (Math.max(...rects.map(r => r.bottom)) - y) / zoom,
+        };
+      }
+      setBoxes(next);
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(cards);
+    for (const el of Object.values(all).flat()) {
+      if (!el) continue;
+      // A picture here: its links and fields are not for the keyboard.
+      el.setAttribute("inert", "");
+      watch.observe(el);
+    }
+    return () => watch.disconnect();
+  }, [grid, doc]);
+  return (Object.keys(regions) as Region[]).map(id => {
+    const b = boxes[id];
+    if (!b) return null;
+    const on = picked === id;
+    return (
+      <button
+        key={id}
+        type="button"
+        data-region={id}
+        data-color="blue"
+        aria-pressed={on}
+        aria-label={regions[id]}
+        onClick={() => onPick(id)}
+        className={cn(
+          "group/region outline-primary absolute z-10 cursor-default bg-transparent outline-0 outline-solid hover:outline-[calc(1px/var(--zoom))] focus-visible:outline-[calc(2px/var(--zoom))]",
+          on && line,
         )}
-      </div>
-    </div>
-  );
+        style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
+      >
+        <span
+          className={cn(
+            tag,
+            "absolute bottom-full left-0 mb-[calc(4px/var(--zoom))] opacity-0 group-hover/region:opacity-100 group-focus-visible/region:opacity-100",
+            on && "opacity-100",
+          )}
+          style={{ scale: "calc(1 / var(--zoom))" }}
+        >
+          {regions[id]}
+        </span>
+        {on && <Grips />}
+      </button>
+    );
+  });
 }
 
 const tool =
-  "grid size-8 place-items-center rounded-sm hover:bg-white/16 disabled:opacity-40 focus-visible:outline-white";
+  "grid size-6 place-items-center rounded-xs hover:bg-white/20 disabled:opacity-40 focus-visible:outline-white -outline-offset-1";
 
-/** The canvas while building: every card can be picked, moved and made wider. */
+/** The canvas: every card can be picked, moved and made wider, and the frame can be picked too. */
 export function Canvas({
   doc,
   grid,
   dragging,
   picked,
-  hot,
-  hint,
   onPick,
-  onHot,
-  onWidth,
+  onMove,
   onCopy,
   onRemove,
 }: {
@@ -143,12 +212,8 @@ export function Canvas({
   grid: React.RefObject<HTMLDivElement | null>;
   dragging: ReturnType<typeof useDrag>;
   picked: string | null;
-  /** The card whose code is under the pointer. */
-  hot: string | null;
-  hint: boolean;
   onPick: (id: string | null) => void;
-  onHot: (id: string | null) => void;
-  onWidth: (id: string, w: number) => void;
+  onMove: (id: string, by: number) => void;
   onCopy: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
@@ -161,153 +226,190 @@ export function Canvas({
     return rest.toSpliced(drag.index ?? home, 0, drag.tile);
   }, [doc.tiles, drag]);
   const shown = React.useMemo(() => ({ ...doc, tiles }), [doc, tiles]);
+  // Without a heading there is no room above the first row, so the tools hang below the card.
+  const below = !doc.title && !doc.action && !doc.tabs.length && doc.bar === "none";
 
   return (
-    <div
-      onClickCapture={e => {
-        // The frame around the cards is a picture. Pressing it shows its settings.
-        if ((e.target as Element).closest("[data-tile]")) return;
-        e.preventDefault();
-        onPick(null);
-      }}
-      className="bg-background shadow-float overflow-hidden rounded-xl"
-    >
-      <Screen
-        doc={shown}
-        grid={grid}
-        className="min-h-[640px]"
-        wrap={(t, className, piece) => {
-          const on = t.id === picked;
-          const lifted = drag?.tile.id === t.id;
-          return (
-            <div
-              data-tile={t.id}
-              onPointerEnter={() => onHot(t.id)}
-              onPointerLeave={() => onHot(null)}
-              className={cn(className, "group/tile relative grid min-w-0", on && "z-20")}
-            >
-              {lifted ? (
-                <div
-                  className="border-primary bg-primary/6 rounded-xl border-2 border-dashed"
-                  style={{ height: drag.height }}
-                />
-              ) : (
-                <div inert className="grid min-w-0">
-                  {piece}
-                </div>
-              )}
-              <button
-                type="button"
-                aria-pressed={on}
-                aria-label={`${nameOf(t)}, ${kinds[t.kind].title.toLowerCase()}, ${t.w} of 12 wide`}
-                onClick={() => onPick(t.id)}
-                onPointerDown={e => e.pointerType === "mouse" && start(e, t)}
-                className={cn(
-                  "outline-primary absolute -inset-1.5 cursor-grab rounded-2xl outline-0 outline-solid active:cursor-grabbing",
-                  "hover:outline-[calc(1.5px/var(--zoom))] focus-visible:outline-[calc(2.5px/var(--zoom))]",
-                  hot === t.id && "bg-primary/5 outline-[calc(1.5px/var(--zoom))]",
-                  on && "outline-[calc(2.5px/var(--zoom))]",
-                  drag && "outline-0!",
-                )}
+    <Screen
+      doc={shown}
+      grid={grid}
+      className="min-h-[640px] rounded-[calc(12px/var(--zoom))]"
+      navClassName={cn(
+        doc.navLook === "card"
+          ? doc.layout !== "top" && "@3xl:h-full"
+          : [
+              "rounded-t-[calc(12px/var(--zoom))]",
+              doc.layout !== "top" &&
+                (doc.side === "left"
+                  ? "@3xl:rounded-tr-none @3xl:rounded-bl-[calc(12px/var(--zoom))]"
+                  : "@3xl:rounded-tl-none @3xl:rounded-br-[calc(12px/var(--zoom))]"),
+            ],
+      )}
+      wrap={(t, className, piece) => {
+        const on = t.id === picked;
+        const lifted = drag?.tile.id === t.id;
+        const at = doc.tiles.findIndex(o => o.id === t.id);
+        return (
+          <div
+            data-tile={t.id}
+            className={cn(className, "group/tile relative grid min-w-0", on && "z-20")}
+          >
+            {lifted ? (
+              <div
+                className="border-primary bg-primary/6 rounded-r-lg border-l-[calc(3px/var(--zoom))]"
+                style={{ height: drag.height }}
               />
-              {on && !drag && (
-                <>
-                  <span
-                    role="separator"
-                    aria-label="Drag to change the width"
-                    aria-orientation="vertical"
-                    onPointerDown={e => resize(e, t)}
-                    className="absolute top-1/2 -right-1.5 grid h-16 w-6 translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none place-items-center"
-                  >
-                    <span className="bg-primary h-10 w-2 rounded-full ring-2 ring-(--background)" />
-                  </span>
-                  <div
-                    role="toolbar"
-                    aria-label={nameOf(t)}
-                    className="bg-foreground text-background shadow-float absolute top-full left-1/2 z-10 mt-3 flex origin-top items-center gap-0.5 rounded-lg p-1 text-[13px]"
-                    style={{ transform: "translateX(-50%) scale(calc(1 / var(--zoom)))" }}
-                  >
-                    <button
-                      type="button"
-                      aria-label="Drag to move"
-                      onPointerDown={e => start(e, t)}
-                      className={cn(tool, "cursor-grab touch-none")}
+            ) : (
+              <div inert className="grid min-w-0">
+                {piece}
+              </div>
+            )}
+            <button
+              type="button"
+              aria-pressed={on}
+              aria-label={`${nameOf(t)}, ${kinds[t.kind].title.toLowerCase()}, ${t.w} of 12 wide`}
+              onClick={() => onPick(t.id)}
+              onPointerDown={e => e.pointerType === "mouse" && start(e, t)}
+              data-color="blue"
+              className={cn(
+                "outline-primary absolute -inset-0.5 cursor-grab bg-transparent outline-0 outline-solid active:cursor-grabbing",
+                "hover:outline-[calc(1px/var(--zoom))] focus-visible:outline-[calc(2px/var(--zoom))]",
+                on && line,
+                drag && "outline-0!",
+              )}
+            />
+            {!on && !drag && (
+              <span
+                aria-hidden
+                data-color="blue"
+                className={cn(
+                  tag,
+                  "pointer-events-none absolute bottom-full -left-0.5 z-20 mb-[calc(4px/var(--zoom))] opacity-0 group-hover/tile:opacity-100",
+                )}
+                style={{ scale: "calc(1 / var(--zoom))" }}
+              >
+                <span className="max-w-44 truncate py-1">{nameOf(t)}</span>
+              </span>
+            )}
+            {on && !drag && (
+              <>
+                <span
+                  data-color="blue"
+                  className="pointer-events-none absolute -inset-0.5 bg-transparent"
+                >
+                  <Grips />
+                </span>
+                <span
+                  role="separator"
+                  data-color="blue"
+                  aria-label="Drag to change the width"
+                  aria-orientation="vertical"
+                  onPointerDown={e => resize(e, t)}
+                  className="absolute inset-y-0 left-full z-20 grid [width:calc(16px/var(--zoom))] -translate-x-1/2 cursor-ew-resize touch-none place-items-center bg-transparent"
+                >
+                  <span className="bg-card border-primary [height:calc(22px/var(--zoom))] [width:calc(7px/var(--zoom))] border-[calc(1.5px/var(--zoom))]" />
+                  {sizing && (
+                    <span
+                      className={cn(tag, "absolute top-1/2 left-full origin-left")}
+                      style={{ transform: "translateY(-50%) scale(calc(1 / var(--zoom)))" }}
                     >
-                      <span className="grid grid-cols-2 gap-[3px]">
-                        {Array.from({ length: 6 }, (_, i) => (
-                          <span key={i} className="size-[3px] rounded-full bg-current" />
-                        ))}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Narrower"
-                      disabled={t.w <= 2}
-                      onClick={() => onWidth(t.id, t.w - 1)}
-                      className={tool}
-                    >
-                      <PikaIcon icon={MinusIcon} size={14} />
-                    </button>
-                    <span className="font-figure min-w-13 text-center text-xs" aria-hidden>
                       {t.w} of 12
                     </span>
-                    <button
-                      type="button"
-                      aria-label="Wider"
-                      disabled={t.w >= 12}
-                      onClick={() => onWidth(t.id, t.w + 1)}
-                      className={tool}
-                    >
-                      <PikaIcon icon={PlusIcon} size={14} />
-                    </button>
-                    <span className="mx-1 h-4 w-px bg-current opacity-25" />
-                    <button
-                      type="button"
-                      aria-label="Duplicate"
-                      onClick={() => onCopy(t.id)}
-                      className={tool}
-                    >
-                      <PikaIcon icon={CopyIcon} size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Remove"
-                      onClick={() => onRemove(t.id)}
-                      className={tool}
-                    >
-                      <PikaIcon icon={DeleteDustbin01Icon} size={14} />
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          );
-        }}
-      >
-        {(sizing || drag) && (
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-0 grid grid-cols-12 gap-4 @max-5xl:hidden"
-          >
-            {Array.from({ length: 12 }, (_, i) => (
-              <span key={i} className="bg-primary/5 rounded-md" />
-            ))}
+                  )}
+                </span>
+                <div
+                  role="toolbar"
+                  data-color="blue"
+                  aria-label={nameOf(t)}
+                  // In the right half of the page it lines up with the right edge of the card.
+                  ref={el => {
+                    const card = el?.parentElement;
+                    const page = card?.parentElement;
+                    if (card && page)
+                      el.toggleAttribute(
+                        "data-end",
+                        card.offsetLeft + card.offsetWidth / 2 > page.offsetWidth / 2,
+                      );
+                  }}
+                  className={cn(
+                    tag,
+                    "absolute -left-0.5 z-20 gap-0.5 pr-0 data-end:-right-0.5 data-end:left-auto",
+                    below
+                      ? "top-full mt-[calc(6px/var(--zoom))] origin-top-left data-end:origin-top-right"
+                      : "bottom-full mb-[calc(6px/var(--zoom))] data-end:origin-bottom-right",
+                  )}
+                  style={{ scale: "calc(1 / var(--zoom))" }}
+                >
+                  <span
+                    onPointerDown={e => start(e, t)}
+                    className="mr-1 max-w-36 cursor-grab touch-none truncate py-1"
+                  >
+                    {nameOf(t)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Move left"
+                    title="Move left"
+                    disabled={!at}
+                    onClick={() => onMove(t.id, -1)}
+                    className={tool}
+                  >
+                    <PikaIcon icon={ArrowLeftIcon} size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Move right"
+                    title="Move right"
+                    disabled={at === doc.tiles.length - 1}
+                    onClick={() => onMove(t.id, 1)}
+                    className={tool}
+                  >
+                    <PikaIcon icon={ArrowRightIcon} size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Duplicate"
+                    title="Duplicate"
+                    onClick={() => onCopy(t.id)}
+                    className={tool}
+                  >
+                    <PikaIcon icon={CopyIcon} size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Delete"
+                    title="Delete"
+                    onClick={() => onRemove(t.id)}
+                    className={tool}
+                  >
+                    <PikaIcon icon={DeleteDustbin01Icon} size={13} />
+                  </button>
+                </div>
+              </>
+            )}
           </div>
-        )}
-        {tiles.length ? (
-          !drag && (
-            <Walker grid={grid} to={picked ?? tiles[0].id} tiles={tiles} hint={hint && !picked} />
-          )
-        ) : (
-          <div className="border-input text-muted-foreground col-span-full flex min-h-96 flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed p-8 text-center">
-            <Mascot outfit="builder" className="w-16" />
-            <p className="max-w-64 text-[15px]">
-              An empty dashboard. Drag a part here, or press one on the shelf.
-            </p>
-          </div>
-        )}
-      </Screen>
-    </div>
+        );
+      }}
+    >
+      {(sizing || drag) && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 grid grid-cols-12 gap-(--gap) @max-5xl:hidden"
+        >
+          {Array.from({ length: 12 }, (_, i) => (
+            <span key={i} className="bg-primary/5 border-primary/20 border-x" />
+          ))}
+        </div>
+      )}
+      <Regions grid={grid} doc={doc} picked={drag ? null : picked} onPick={onPick} />
+      {!tiles.length && (
+        <div className="border-input text-muted-foreground col-span-full flex min-h-96 flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-8 text-center text-[15px]">
+          <Mascot outfit="builder" className="w-12" />
+          <p className="text-foreground font-medium">No cards yet</p>
+          <p className="max-w-72">Pick a card in the Add panel, or drag one to this place.</p>
+        </div>
+      )}
+    </Screen>
   );
 }
 
@@ -324,13 +426,14 @@ export function Ghost({
   return (
     <div ref={ref} aria-hidden className="pointer-events-none fixed top-0 left-0 z-50" inert>
       <div
-        className={cn("origin-top-left rotate-[1.2deg] bg-transparent", doc.dark && "dark")}
+        className={cn("origin-top-left bg-transparent", doc.dark ? "dark" : "light")}
         data-color={doc.color}
+        data-corner={doc.corner}
         data-font={doc.font}
         data-cards={doc.cards}
         style={{ width: drag.width, scale: drag.scale }}
       >
-        <div className="bg-background shadow-float rounded-xl opacity-95">
+        <div className="bg-background shadow-float rounded-xl opacity-90">
           <Piece tile={drag.tile} />
         </div>
       </div>

@@ -78,6 +78,13 @@ import { Treemap } from "@/components/dashlet/treemap";
 import { UptimeStrip } from "@/components/dashlet/uptime-strip";
 import { VitalsCard } from "@/components/dashlet/vitals-card";
 import { WaterfallChart } from "@/components/dashlet/waterfall-chart";
+import { AgentRun } from "@/components/dashlet/agent-run";
+import { AnswerCard } from "@/components/dashlet/answer-card";
+import { EvalTable } from "@/components/dashlet/eval-table";
+import { InvoiceTable } from "@/components/dashlet/invoice-table";
+import { Progress } from "@/components/dashlet/progress";
+import { QuoteCard } from "@/components/dashlet/quote-card";
+import { TraceChart } from "@/components/dashlet/trace-chart";
 import { icons } from "@/components/site/playground/icons";
 
 const parts = {
@@ -140,6 +147,13 @@ const parts = {
   "uptime-strip": UptimeStrip,
   "vitals-card": VitalsCard,
   "waterfall-chart": WaterfallChart,
+  "agent-run": AgentRun,
+  "answer-card": AnswerCard,
+  "eval-table": EvalTable,
+  "invoice-table": InvoiceTable,
+  progress: Progress,
+  "quote-card": QuoteCard,
+  "trace-chart": TraceChart,
 } as unknown as Record<string, React.ComponentType<Record<string, unknown>>>;
 
 export const icon = (name: string, className?: string) => {
@@ -171,10 +185,11 @@ export const Piece = React.memo(function Piece({
   className?: string;
 }) {
   const kind = kinds[tile.kind];
-  const { children, ...props } = React.useMemo(
-    () => revive(tile.props, icon) as Record<string, unknown>,
-    [tile.props],
-  );
+  const { children, ...props } = React.useMemo(() => {
+    // Empty lists are left out, the same as in the code.
+    const filled = Object.entries(tile.props).filter(([, v]) => !Array.isArray(v) || v.length);
+    return revive(Object.fromEntries(filled), icon) as Record<string, unknown>;
+  }, [tile.props]);
   const text = children as React.ReactNode;
   if (tile.kind === "heading") return <h3 className={cn(headingClass, className)}>{text}</h3>;
   const Part = parts[kind.part];
@@ -222,7 +237,7 @@ export function Screen({
       data-corner={doc.corner}
       data-font={doc.font}
       data-cards={doc.cards}
-      theme={doc.dark ? "dark" : undefined}
+      theme={doc.dark ? "dark" : "light"}
       layout={doc.layout}
       side={doc.side}
       navLook={doc.navLook}
@@ -231,7 +246,7 @@ export function Screen({
       brand={
         <>
           {icon(doc.icon, "text-primary-text")}
-          {doc.name}
+          <span>{doc.name}</span>
         </>
       }
       tools={
