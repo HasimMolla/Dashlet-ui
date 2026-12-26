@@ -24,6 +24,12 @@ const toNumber = (text: string) => {
   return clean && Number.isFinite(Number(clean)) ? Number(clean) : null;
 };
 
+/** The name of a value in plain words. */
+const wordOf = (part: string, name: string) =>
+  names[`${part}.${name}`] ??
+  names[name] ??
+  name[0].toUpperCase() + name.slice(1).replace(/[A-Z]/g, c => ` ${c.toLowerCase()}`);
+
 /** Keeps what is being typed, and passes it on once it can be read. */
 function Typed<T>({
   value,
@@ -97,7 +103,7 @@ function Colour({ value, onChange }: { value: string; onChange: (v: string) => v
           aria-label={i < 6 ? `Chart colour ${i + 1}` : ["Good", "Warning", "Critical"][i - 6]}
           checked={value === c}
           onChange={() => onChange(c)}
-          className="checked:ring-foreground size-4.5 cursor-pointer appearance-none rounded-full ring-offset-2 ring-offset-(--tray) checked:ring-[1.5px]"
+          className="checked:ring-foreground size-4.5 cursor-pointer appearance-none rounded-full ring-offset-2 ring-offset-(--card) checked:ring-[1.5px]"
           style={{ background: c }}
         />
       ))}
@@ -316,7 +322,7 @@ export function Sheet({
                 scope="col"
                 className="h-7 border-r px-2 font-normal whitespace-nowrap"
               >
-                {head?.(c, i) ?? names[c.key] ?? c.key}
+                {head?.(c, i) ?? wordOf(part, c.key)}
               </th>
             ))}
             <th className="w-7">
@@ -477,9 +483,7 @@ export function Field({
   onChange: (v: Json) => void;
 }) {
   const id = React.useId();
-  const title =
-    names[name] ??
-    name[0].toUpperCase() + name.slice(1).replace(/[A-Z]/g, c => ` ${c.toLowerCase()}`);
+  const title = wordOf(part, name);
   const line = (control: React.ReactNode, native = true) => (
     <div className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-center gap-2">
       {native ? (
@@ -620,7 +624,9 @@ export function Field({
       return block(
         <Sheet
           part={part}
-          columns={keys.filter(([k]) => k !== "id").map(([key, v]) => ({ key, like: v }))}
+          columns={keys
+            .filter(([k]) => k !== "id" && k !== "href")
+            .map(([key, v]) => ({ key, like: v }))}
           rows={rows}
           onChange={onChange}
         />,
@@ -682,7 +688,7 @@ export function Fields({
   only?: (key: string) => boolean;
 }) {
   return Object.entries(like)
-    .filter(([k]) => k !== "id" && (only?.(k) ?? true))
+    .filter(([k]) => k !== "id" && k !== "href" && (only?.(k) ?? true))
     .map(([k, v]) => (
       <Field
         key={k}
