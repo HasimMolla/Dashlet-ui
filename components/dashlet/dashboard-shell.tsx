@@ -10,6 +10,7 @@ interface NavLink {
   badge?: number;
   /** For a page that changes in place, such as a tab without an address. */
   onClick?: () => void;
+  icon?: React.ReactNode;
 }
 export interface NavItem extends NavLink {
   icon: React.ReactNode;
@@ -47,6 +48,12 @@ export interface DashboardShellProps extends Omit<React.ComponentProps<"div">, "
   actions?: React.ReactNode;
   /** Views of this page, as tabs under the heading. */
   tabs?: NavLink[];
+  /**
+   * Another page in the same frame, such as Settings. While `pageOpen` is set it stands in place of
+   * the bar, the heading and the content, which stay as they were. See useWorkspacePages.
+   */
+  page?: React.ReactNode;
+  pageOpen?: boolean;
   /** A thin line at the bottom: when the data was loaded, the version, the time zone. */
   status?: React.ReactNode;
   /** Room around the page and between the cards. Use gap-(--gap) for your own grids. */
@@ -101,6 +108,20 @@ const Badge = ({ children, className }: { children: React.ReactNode; className?:
   </span>
 );
 
+/** A link, or a button for a page that changes in place. */
+const Go = ({
+  to,
+  ...props
+}: { to: NavLink } & Pick<
+  React.ComponentProps<"a">,
+  "aria-current" | "title" | "className" | "children"
+>) =>
+  to.onClick && !to.href ? (
+    <button type="button" onClick={to.onClick} {...props} />
+  ) : (
+    <a href={to.href ?? "#"} onClick={to.onClick} {...props} />
+  );
+
 function Item({
   item,
   layout,
@@ -135,14 +156,14 @@ function Item({
   );
   if (!item.items || layout !== "sidebar")
     return (
-      <a
-        href={item.href ?? "#"}
+      <Go
+        to={item}
         aria-current={item.active || open ? "page" : undefined}
         title={rail ? item.label : undefined}
         className={look}
       >
         {content}
-      </a>
+      </Go>
     );
   return (
     <details open={open} className="group/nav">
@@ -158,15 +179,15 @@ function Item({
       </summary>
       <div className="max-@3xl:hidden ml-4.75 border-l pl-2.5">
         {item.items.map(sub => (
-          <a
+          <Go
             key={sub.label}
-            href={sub.href ?? "#"}
+            to={sub}
             aria-current={sub.active ? "page" : undefined}
             className="text-muted-foreground hover:text-foreground aria-[current]:bg-foreground/7 aria-[current]:text-foreground flex h-7.5 items-center rounded-md px-2.5 text-[13px]"
           >
             <span className="truncate">{sub.label}</span>
             {!!sub.badge && <Badge className="ml-auto">{sub.badge}</Badge>}
-          </a>
+          </Go>
         ))}
       </div>
     </details>
@@ -199,8 +220,9 @@ const Views = ({ items }: { items: NavLink[] }) => (
           {...(t.href ? { href: t.href } : { type: "button" as const })}
           onClick={t.onClick}
           aria-current={t.active ? "page" : undefined}
-          className="text-muted-foreground hover:text-foreground aria-[current]:border-primary aria-[current]:text-foreground flex shrink-0 items-center gap-1.5 border-b-2 border-transparent pb-2.5 font-medium focus-visible:-outline-offset-2"
+          className="text-muted-foreground hover:text-foreground aria-[current]:border-primary aria-[current]:text-foreground flex shrink-0 items-center gap-1.5 border-b-2 border-transparent pb-2.5 font-medium focus-visible:-outline-offset-2 [&_svg]:size-4"
         >
+          {t.icon}
           {t.label}
           {t.badge != null && <span className="font-figure text-xs font-normal">{t.badge}</span>}
         </Tag>
@@ -227,6 +249,8 @@ export function DashboardShell({
   description,
   actions,
   tabs,
+  page,
+  pageOpen,
   status,
   spacing = "normal",
   navClassName,
@@ -337,11 +361,14 @@ export function DashboardShell({
         </div>
         <div className="flex min-w-0 flex-col">
           {bar && (
-            <div className="flex min-h-13 flex-wrap items-center gap-2 border-b px-(--edge) py-2 @5xl:px-6">
+            <div
+              hidden={pageOpen}
+              className="flex min-h-13 flex-wrap items-center gap-2 border-b px-(--edge) py-2 @5xl:px-6"
+            >
               {bar}
             </div>
           )}
-          <div className={cn("min-w-0 grow p-(--edge) @5xl:p-6", mainClassName)}>
+          <div hidden={pageOpen} className={cn("min-w-0 grow p-(--edge) @5xl:p-6", mainClassName)}>
             {(title || actions) && (
               <header className="flex flex-wrap items-center gap-x-4 gap-y-3 pb-5">
                 <div className="min-w-0">
@@ -358,6 +385,11 @@ export function DashboardShell({
             {tabs && <Views items={tabs} />}
             {children}
           </div>
+          {page && (
+            <div hidden={!pageOpen} className="min-w-0 grow p-(--edge) @5xl:p-6">
+              {page}
+            </div>
+          )}
           {status && (
             <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 border-t px-(--edge) py-2 text-xs @5xl:px-6">
               {status}
