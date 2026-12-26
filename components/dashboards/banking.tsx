@@ -25,7 +25,6 @@ import {
 import { TODAY } from "@/lib/demo";
 import { arcPath, money, sum } from "@/lib/dashlet";
 import { cn } from "@/lib/utils";
-import { Avatar } from "@/components/dashlet/avatar";
 import { BankCard } from "@/components/dashlet/bank-card";
 import { Button, buttonStyles } from "@/components/dashlet/button";
 import { CompareCard } from "@/components/dashlet/compare-card";
@@ -40,6 +39,7 @@ import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Select } from "@/components/dashlet/select";
 import { Switch } from "@/components/dashlet/switch";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* One hue, quieter for each card. `face` is the colour of the plastic. */
 const cards = [
@@ -142,6 +142,11 @@ function Goal({ label, saved, target, icon }: (typeof goals)[number]) {
 }
 
 export default function Banking({ style, ...props }: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Asha Rao",
+    email: "asha@post.example",
+    company: "Kosh",
+  });
   const [front, setFront] = React.useState(0);
   const [frozen, setFrozen] = React.useState<CardId[]>([]);
   const [made, setMade] = React.useState<Payment[]>([]);
@@ -181,7 +186,7 @@ export default function Banking({ style, ...props }: DashboardProps) {
           <PikaIcon icon={BuildingApartmentTwoIcon} className="text-primary-text size-5" /> Kosh
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           items: [
             { label: "Home", icon: <PikaIcon icon={HomeSimpleIcon} />, active: true },
@@ -190,8 +195,8 @@ export default function Banking({ style, ...props }: DashboardProps) {
             { label: "Savings", icon: <PikaIcon icon={WalletIcon} /> },
           ],
         },
-      ]}
-      account={<Avatar name="Asha Rao" shape="circle" className="mr-1.5" />}
+      ])}
+      {...pages.frame}
       {...props}
     >
       <div className="mx-auto max-w-5xl">
