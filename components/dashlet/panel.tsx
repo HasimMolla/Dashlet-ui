@@ -76,7 +76,7 @@ export function Panel({
         <header data-panel-head>
           <div data-panel-title>
             {title && <h3 className="truncate text-[13px] font-medium">{title}</h3>}
-            {hint && <span className="text-muted-foreground truncate text-xs">{hint}</span>}
+            {hint && <span className="text-muted-foreground shrink-[99] truncate text-xs">{hint}</span>}
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1">
             {action}
