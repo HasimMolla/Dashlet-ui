@@ -31,6 +31,7 @@ import { PlanCard } from "@/components/dashlet/plan-card";
 import { Select } from "@/components/dashlet/select";
 import { Switch } from "@/components/dashlet/switch";
 import { Tabs } from "@/components/dashlet/tabs";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 const ME = "Theo Lind";
 const roles = ["Admin", "Manager", "Inspector", "Viewer"];
@@ -159,6 +160,12 @@ const Rule = (p: { ok: Status; label: string; note: string; children: React.Reac
 );
 
 export default function Admin(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: ME,
+    email: "theo@oakline.example",
+    company: "Oakline Homes",
+    detail: "Admin at Oakline Homes",
+  });
   const [members, setMembers] = React.useState(people);
   const [invites, setInvites] = React.useState<typeof invited>(invited);
   const [log, setLog] = React.useState(history);
@@ -392,7 +399,7 @@ export default function Admin(props: DashboardProps) {
           Fieldnote
         </>
       }
-      nav={[
+      nav={pages.nav({ General: "settings", Plan: "billing", Invoices: "billing" }, [
         {
           label: "Workspace",
           items: [
@@ -416,7 +423,7 @@ export default function Admin(props: DashboardProps) {
             { label: "Invoices", icon: <PikaIcon icon={FileIcon} />, badge: 1 },
           ],
         },
-      ]}
+      ])}
       bar={
         <PageBar
           path={[
@@ -424,13 +431,9 @@ export default function Admin(props: DashboardProps) {
             { label: "Workspace" },
             { label: "People and access" },
           ]}
-          account={{
-            name: ME,
-            detail: "Admin at Oakline Homes",
-            items: [{ label: "Your profile" }, { label: "Sign out" }],
-          }}
         />
       }
+      {...pages.frame}
       title="People and access"
       description={`${members.length} people and ${invites.length} open invitations at Oakline Homes`}
       {...props}
