@@ -6,7 +6,7 @@ The frame of a screen, ways to move through it, and the site around it.
 
 **`Account`** The person who is signed in, for the foot of the sidebar. Only the picture stays when the sidebar is a rail.
 
-**`DashboardShell`** 
+**`DashboardShell`** The frame of a dashboard. It adapts to the space it is given rather than to the screen, so it also works inside a split view, an embed or a preview.
 
 - `brand: React.ReactNode`. Logo and product name.
 - `nav: { label?: string; items: NavItem[] }[]`. Pages, in one or more groups. Leave a group's label out to hide it.
