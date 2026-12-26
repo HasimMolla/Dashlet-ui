@@ -5,25 +5,26 @@ import { PikaIcon } from "@pikaicons/react";
 import {
   BuildingApartmentTwoIcon,
   CalendarIcon,
+  GraphTrendLineUpwardIcon,
   LayoutGridStackLeftIcon,
   PhoneIcon,
   PlusIcon,
   TrophyIcon,
-  UserLoveHeartIcon,
 } from "@pikaicons/core-free";
 import { cn } from "@/lib/utils";
 import { WEEKDAYS } from "@/lib/demo";
 import { clamp, money, moneyShort, percent, sum } from "@/lib/dashlet";
 import { ActivityFeed } from "@/components/dashlet/activity-feed";
-import { Avatar } from "@/components/dashlet/avatar";
 import { Badge } from "@/components/dashlet/badge";
 import { Board } from "@/components/dashlet/board";
 import { Button } from "@/components/dashlet/button";
-import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
 import { DataTable } from "@/components/dashlet/data-table";
 import { Lamp } from "@/components/dashlet/lamp";
 import { Leaderboard } from "@/components/dashlet/leaderboard";
 import { Modal } from "@/components/dashlet/modal";
+import { Input } from "@/components/dashlet/input";
+import { Popover } from "@/components/dashlet/popover";
 import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Steps } from "@/components/dashlet/steps";
@@ -131,6 +132,17 @@ export default function Sales(props: DashboardProps) {
 
   const move = (id: string, stage: number) =>
     setDeals(list => list.map(d => (d.id === id && d.stage !== stage ? moved(d, stage) : d)));
+  const add = (form: FormData) => {
+    const id = String(form.get("company")).trim();
+    if (deals.some(d => d.id === id)) return show(id);
+    const about = { note: "Added today", contact: "Nobody yet", role: "Find a contact" };
+    const value = Number(form.get("value"));
+    setDeals([{ id, stage: 0, value, owner: theo, ...about, first: today, closes: 60 }, ...deals]);
+  };
+  const called = (id: string) =>
+    setDeals(list =>
+      list.map(d => (d.id === id ? { ...d, note: "Called today", quiet: undefined } : d)),
+    );
   const show = (id: string) => {
     setPicked(id);
     setOpen(true);
@@ -144,7 +156,10 @@ export default function Sales(props: DashboardProps) {
       layout="sidebar"
       brand={
         <>
-          <PikaIcon icon={UserLoveHeartIcon} className="text-primary-text size-5" /> Closer
+          <span className="bg-primary text-primary-foreground grid size-6 place-items-center rounded-sm">
+            <PikaIcon icon={GraphTrendLineUpwardIcon} size={14} aria-hidden />
+          </span>
+          Closer
         </>
       }
       nav={[
@@ -158,11 +173,7 @@ export default function Sales(props: DashboardProps) {
           ],
         },
       ]}
-      account={
-        <div className="flex items-center gap-2 px-1.5 text-[13px]">
-          <Avatar name={theo} size="sm" /> {theo}
-        </div>
-      }
+      account={<Account name={theo} detail="Head of sales" />}
       title="December pipeline"
       description={`Six days left, ${gap}`}
       actions={
@@ -173,14 +184,39 @@ export default function Sales(props: DashboardProps) {
             value={view}
             onChange={setView}
           />
-          <Button size="sm">
-            <PikaIcon icon={PlusIcon} /> Add deal
-          </Button>
+          <Popover
+            align="end"
+            variant="primary"
+            panelClassName="w-64 p-3"
+            button={
+              <>
+                <PikaIcon icon={PlusIcon} /> Add deal
+              </>
+            }
+          >
+            {close => (
+              <form
+                className="space-y-3"
+                onSubmit={e => {
+                  e.preventDefault();
+                  add(new FormData(e.currentTarget));
+                  e.currentTarget.reset();
+                  close();
+                }}
+              >
+                <Input name="company" label="Company" required pattern=".*\S.*" />
+                <Input name="value" label="Value" type="number" min={1} before="$" required />
+                <Button type="submit" className="w-full">
+                  Add to Talking
+                </Button>
+              </form>
+            )}
+          </Popover>
         </>
       }
       {...props}
     >
-      <dl className="mt-2 mb-10 grid grid-cols-[repeat(5,minmax(9.5rem,1fr))] gap-3 overflow-x-auto">
+      <dl className="mb-7 grid grid-cols-[repeat(5,minmax(9.5rem,1fr))] gap-3 overflow-x-auto">
         {[
           [
             "Open",
@@ -208,27 +244,27 @@ export default function Sales(props: DashboardProps) {
 
       <section
         aria-label="Deals by stage"
-        className="relative -mx-1 mb-10 overflow-x-auto px-1 pb-2"
+        className="relative -mx-1 mb-6 overflow-x-auto px-1 pb-2"
         onClick={e => {
           const el = e.target as Element;
           const id = el.closest("li")?.querySelector<HTMLElement>("[data-deal]")?.dataset.deal;
           if (id && !el.closest("button:not([data-deal]), [popover]")) show(id);
         }}
       >
-        <div className="min-w-272">
+        <div className="min-w-264">
           <div className="mb-3 grid grid-cols-5 gap-3">
             {columns.map((c, i) => (
               <div key={c.label}>
                 <h3 className="text-[13px] font-medium">{c.label}</h3>
-                <div className="font-display mt-1 text-[32px] leading-none font-medium tracking-tight tabular-nums">
+                <div className="font-display mt-0.5 text-2xl leading-tight font-medium tracking-tight tabular-nums">
                   {moneyShort(c.total)}
                 </div>
-                <div className="mt-3 flex h-20 items-end">
+                <div className="mt-2 flex h-14 items-end">
                   <div
-                    className="w-full transition-[height] duration-500"
+                    className="w-full rounded-t-sm transition-[height] duration-200 motion-reduce:transition-none"
                     style={{
                       height: `${(c.total / tallest) * 100}%`,
-                      background: `repeating-linear-gradient(to top, ${tone(i)} 0 3px, transparent 0 5px)`,
+                      background: tone(i),
                     }}
                   />
                 </div>
@@ -272,7 +308,7 @@ export default function Sales(props: DashboardProps) {
       <div className="grid gap-3 @5xl:grid-cols-12">
         <Panel title="Forecast against quota" className="@5xl:col-span-7">
           <div className="flex flex-wrap items-baseline gap-x-3">
-            <span className="font-display text-[44px] leading-none font-medium tracking-tight tabular-nums">
+            <span className="font-display text-[28px] leading-none font-medium tracking-tight tabular-nums">
               {moneyShort(forecast)}
             </span>
             <Lamp status={short > 0 ? "warn" : "good"}>{gap}</Lamp>
@@ -280,13 +316,13 @@ export default function Sales(props: DashboardProps) {
           <div
             role="img"
             aria-label={`Forecast ${moneyShort(forecast)}, quota ${moneyShort(quota)}`}
-            className="relative mt-12 flex h-14"
+            className="relative mt-10 flex h-10"
           >
             {columns.map((c, i) => (
               <div
                 key={c.label}
                 className={cn(
-                  "transition-[width] duration-500",
+                  "transition-[width] duration-200 motion-reduce:transition-none",
                   c.adds && "border-card border-r-2",
                 )}
                 style={{ width: width(c.adds), background: tone(i), order: -i }}
@@ -294,7 +330,7 @@ export default function Sales(props: DashboardProps) {
             ))}
             {short > 0 && <div className="bg-hatch order-1" style={{ width: width(short) }} />}
             <div
-              className="border-foreground absolute -top-6 -bottom-1.5 border-l-[1.5px] border-dashed transition-[left] duration-500"
+              className="border-foreground absolute -top-6 -bottom-1.5 border-l-[1.5px] border-dashed transition-[left] duration-200 motion-reduce:transition-none"
               style={{ left: width(quota) }}
             >
               <span className="absolute -top-0.5 right-1.5 text-xs whitespace-nowrap">
@@ -389,8 +425,12 @@ export default function Sales(props: DashboardProps) {
         description={`${deal.contact}, ${deal.role}`}
         footer={
           <>
-            <Button variant="secondary">
-              <PikaIcon icon={PhoneIcon} /> Call {deal.contact.split(" ")[0]}
+            <Button
+              variant="secondary"
+              disabled={deal.note === "Called today"}
+              onClick={() => called(deal.id)}
+            >
+              <PikaIcon icon={PhoneIcon} /> Log a call
             </Button>
             {deal.stage < won && (
               <Button onClick={() => move(deal.id, deal.stage + 1)}>
@@ -400,7 +440,7 @@ export default function Sales(props: DashboardProps) {
           </>
         }
       >
-        <div className="font-display text-[44px] leading-none font-medium tracking-tight tabular-nums">
+        <div className="font-display text-[28px] leading-none font-medium tracking-tight tabular-nums">
           {money(deal.value)}
         </div>
         <p className="text-muted-foreground mt-2">{deal.note}</p>
