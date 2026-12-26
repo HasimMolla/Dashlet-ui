@@ -54,6 +54,26 @@ Also takes every prop of <section>.
 
 Also takes every prop of <form>.
 
+## thinking
+
+**`Thinking`** One line that says what an agent is doing right now, with squares that keep moving while it works.
+
+- `children: React.ReactNode`. The work in words, such as "Reading 14 invoices". Read aloud when it changes.
+- `doing?: "think" | "search" | "read" | "write" | "wait"` = `"think"`. What the agent is busy with. Every kind of work has its own rhythm.
+- `time?: string`. How long it has been going on, such as "8 s".
+
+Also takes every prop of <span>.
+
+## image-loader
+
+**`ImageLoader`** The place of a picture that a model is still making. It counts the seconds, then shows the picture.
+
+- `label: string`. What is being made. It becomes the description of the picture.
+- `src?: string`. The finished picture. While it is missing, the squares keep turning.
+- `shape?: string` = `"1 / 1"`. Width by height, such as "4 / 3".
+
+Also takes every prop of <figure>.
+
 ## answer-card
 
 **`AnswerCard`** A question in plain words and its answer: the finding, a chart, the data it came from and how it was worked out.

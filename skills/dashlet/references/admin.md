@@ -119,6 +119,34 @@ Also takes every prop of <div>.
 
 Also takes every prop of <form>.
 
+**`SettingsSection`** One part of a long settings page: its name and purpose at the left, the fields at the right.
+
+- `title: string`. The heading.
+- `help?: React.ReactNode`. One line on what the settings are for.
+
+Also takes every prop of <section>.
+
+**`SettingsRow`** A line in a list of things to manage: a device, a card, a way to sign in. Put it in a `<ul>`.
+
+- `label: React.ReactNode`. Name shown on the frame and read to screen readers.
+- `icon?: React.ReactNode`
+- `note?: React.ReactNode`. The state right now, or what it does.
+- `action?: React.ReactNode`. Buttons or a switch at the right.
+- `children?: React.ReactNode`. What opens below the line, such as a form.
+
+Also takes every prop of <li>.
+
+**`PictureField`** A photo or a logo with the ways to replace it and to take it away.
+
+- `label: string`. What the picture is: "Photo", "Logo".
+- `name: string`. Gives the initials that stand in while there is no picture.
+- `onChange: (src?: string, file?: File) => void`. Called with the address and the file, or with nothing when the picture is removed.
+- `src?: string`
+- `shape?: "square" | "circle"`
+- `limit?: number` = `2`. Largest file, in megabytes.
+
+Also takes every prop of <div>.
+
 ## sign-in-card
 
 **`SignInCard`** The way into an app: another service, or email and password followed by a one-time code.

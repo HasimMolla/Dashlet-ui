@@ -21,6 +21,8 @@ The frame of a screen, ways to move through it, and the site around it.
 - `description?: React.ReactNode`. A line under the heading.
 - `actions?: React.ReactNode`. Date range, filters and buttons at the right of the heading.
 - `tabs?: NavLink[]`. Views of this page, as tabs under the heading.
+- `page?: React.ReactNode`. Another page in the same frame, such as Settings. While `pageOpen` is set it stands in place of the bar, the heading and the content, which stay as they were. See useWorkspacePages.
+- `pageOpen?: boolean`
 - `status?: React.ReactNode`. A thin line at the bottom: when the data was loaded, the version, the time zone.
 - `spacing?: "tight" | "normal" | "roomy"` = `"normal"`. Room around the page and between the cards. Use gap-(--gap) for your own grids.
 - `navClassName?: string`. Classes for the navigation area.
@@ -28,6 +30,20 @@ The frame of a screen, ways to move through it, and the site around it.
 - `theme?: "page" | "light" | "dark"`. "dark" for screens made for a dark room, "light" to stay light. Otherwise the page decides.
 
 Also takes every prop of <div>.
+
+## workspace-pages
+
+**`AccountMenu`** The person who is signed in, with a menu of the pages every product needs: account, settings, billing, notifications, support and AI chat. The hook useWorkspacePages brings this menu, the pages behind it and the links from your navigation in one go.
+
+- `name: string`
+- `company: string`. Where "Back to …" leads.
+- `onOpen: (page: WorkspacePage) => void`
+- `onBack: () => void`
+- `detail?: string`. A line under the name, such as the role or the email.
+- `src?: string`
+- `page?: WorkspacePage`. The page that is open, if any.
+
+Also takes every prop of <button>.
 
 ## page-bar
 

@@ -85,6 +85,17 @@ Also takes every prop of <div>.
 - `onSelect?: (slot: Slot) => void`
 - `className?: string`. Classes for the outer element.
 
+## month-calendar
+
+**`MonthCalendar`** A month with what happens on each day. Where there is little room, the days keep a mark and the list stands below.
+
+- `events: CalendarEvent[]`
+- `today: string`. Today as YYYY-MM-DD. The calendar opens on this month.
+- `onOpen?: (event: CalendarEvent) => void`
+- `onAdd?: (day: string) => void`. Shows a button that adds something on the chosen day.
+
+Also takes every prop of <section>.
+
 ## org-chart
 
 **`OrgChart`** Who works with whom, from the top down. Scrolls sideways when a team is wide.
