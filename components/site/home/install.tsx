@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
 import { PikaIcon } from "@pikaicons/react";
 import { ArrowRightIcon, FileIcon } from "@pikaicons/core-free";
@@ -8,6 +7,7 @@ import { titleOf, type ComponentName } from "@/config/catalog";
 import { buttonStyles } from "@/components/dashlet/button";
 import { Command } from "@/components/site/command";
 import { Picked } from "@/components/site/frame";
+import { useCycle } from "@/components/site/home/motion";
 import { DemoTile } from "@/components/site/live";
 import { cn } from "@/lib/utils";
 
@@ -21,10 +21,13 @@ export interface Pick {
 
 /** Point at a part, and the command that installs it writes itself. */
 export function Install({ picks }: { picks: Pick[] }) {
-  const [at, setAt] = React.useState(0);
+  const { ref, at, pick: setAt } = useCycle(picks.length, 3400);
   const pick = picks[at];
   return (
-    <div className="grid grid-cols-1 gap-x-12 gap-y-10 px-4 pb-20 sm:px-10 sm:pb-28 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
+    <div
+      ref={ref}
+      className="grid grid-cols-1 gap-x-12 gap-y-10 px-4 pb-20 sm:px-10 sm:pb-28 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]"
+    >
       <div>
         <div className="lg:sticky lg:top-24">
           <p className="font-display text-xl font-medium tracking-tight">{titleOf(pick.name)}</p>
@@ -52,7 +55,7 @@ export function Install({ picks }: { picks: Pick[] }) {
           <div
             key={p.name}
             onPointerEnter={e => e.pointerType === "mouse" && setAt(i)}
-            className="relative min-w-0"
+            className="come relative min-w-0"
           >
             <div className={cn("bg-tray rounded-xl transition-colors", i === at && "bg-soft")}>
               <DemoTile name={p.name} min={0.2} className="h-40 rounded-xl sm:h-64" />

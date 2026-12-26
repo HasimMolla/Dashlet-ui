@@ -23,6 +23,7 @@ import { Select } from "@/components/dashlet/select";
 import { StatCard } from "@/components/dashlet/stat-card";
 import { CopyButton } from "@/components/site/copy-button";
 import { Picked } from "@/components/site/frame";
+import { useCycle, useLive } from "@/components/site/home/motion";
 import { Mark } from "@/components/site/logo";
 import { Scaled } from "@/components/site/window";
 import { cn } from "@/lib/utils";
@@ -100,13 +101,37 @@ const week = [
   ([day, now, before]) => ({ day, now, before }) as { day: string; now: number; before: number },
 );
 
+/* What it shows by itself, until somebody takes over. */
+const tour: { frame: Partial<Frame>; look: Look; picked: Card }[] = [
+  { frame: {}, look: "line", picked: "Orders per day" },
+  { frame: { layout: "rail", mark: "soft" }, look: "line", picked: "Income" },
+  { frame: { layout: "rail", navLook: "dark" }, look: "tray", picked: "Best sellers" },
+  { frame: { layout: "top", navLook: "line", mark: "soft" }, look: "tray", picked: "Returns" },
+  { frame: { navLook: "tint", side: "right", mark: "bar" }, look: "tint", picked: "Orders" },
+];
+const numbers = [
+  [376, 18240, 41, 46, 44, 52, 61, 74, 58, 64, 51, 47, 38, 22],
+  [402, 19610, 48, 51, 47, 60, 57, 81, 63, 58, 62, 41, 44, 31],
+  [361, 17890, 39, 55, 42, 48, 69, 66, 71, 70, 45, 52, 33, 28],
+];
+
 type Card = "Orders" | "Income" | "Returns" | "Orders per day" | "Best sellers";
 
 /** The playground in small: a few of its choices, on a screen that follows at once. */
 export function Studio() {
-  const [frame, setFrame] = React.useState(start);
-  const [look, setLook] = React.useState<Look>("line");
-  const [picked, setPicked] = React.useState<Card>("Orders per day");
+  const { ref, at, pick } = useCycle(tour.length, 3600);
+  const { ref: screen, values } = useLive(numbers, 2900);
+  const [own, setOwn] = React.useState<{ frame: Frame; look: Look; picked: Card }>();
+  const shown = own ?? { ...tour[at], frame: { ...start, ...tour[at].frame } };
+  const { frame, look, picked } = shown;
+  const take = (change: Partial<typeof shown>) => {
+    pick(at);
+    setOwn({ ...shown, ...change });
+  };
+  const setFrame = (f: Frame) => take({ frame: f });
+  const setLook = (l: Look) => take({ look: l });
+  const setPicked = (c: Card) => take({ picked: c });
+  const [orders, income, ...rest] = values;
 
   const changed = Object.entries(frame).filter(([k, v]) => v !== start[k as keyof Frame]);
   const attributes = [
@@ -129,7 +154,7 @@ export function Studio() {
   );
 
   return (
-    <div className="px-4 pb-20 sm:px-10 sm:pb-28">
+    <div ref={ref} className="come px-4 pb-20 sm:px-10 sm:pb-28">
       <div className="bg-tray ring-foreground/8 shadow-raised grid overflow-hidden rounded-2xl p-1.5 lg:grid-cols-[17rem_minmax(0,1fr)]">
         <div className="flex flex-col gap-5 p-4 pr-5">
           {rows.map(row => (
@@ -193,7 +218,10 @@ export function Studio() {
             Open the playground <PikaIcon icon={ArrowRightIcon} />
           </Link>
         </div>
-        <div className="bg-background shadow-raised min-w-0 overflow-hidden rounded-xl">
+        <div
+          ref={screen}
+          className="bg-background shadow-raised min-w-0 overflow-hidden rounded-xl"
+        >
           <Scaled width={1120} className="h-[22rem] sm:h-[38rem]">
             <DashboardShell
               {...frame}
@@ -220,7 +248,7 @@ export function Studio() {
                   "col-span-2",
                   <StatCard
                     label="Orders"
-                    value="376"
+                    value={String(orders)}
                     delta={14.6}
                     trend={[41, 46, 44, 52, 61, 74, 58]}
                   />,
@@ -230,7 +258,7 @@ export function Studio() {
                   "col-span-2",
                   <StatCard
                     label="Income"
-                    value="$18,240"
+                    value={`$${income.toLocaleString("en-US")}`}
                     delta={9.2}
                     trend={[21, 22, 20, 26, 29, 36, 28]}
                   />,
@@ -254,7 +282,7 @@ export function Studio() {
                   <Panel title="Orders per day" hint="Compared with last week">
                     <AreaChart
                       label="Orders per day"
-                      data={week}
+                      data={week.map((d, i) => ({ ...d, now: rest[i] }))}
                       x="day"
                       height={326}
                       series={[
@@ -270,11 +298,11 @@ export function Studio() {
                   <Panel title="Best sellers" hint="Pieces">
                     <BarList
                       items={[
-                        { label: "Oak side table", value: 64 },
-                        { label: "Linen cushion", value: 51 },
-                        { label: "Brass reading lamp", value: 47 },
-                        { label: "Stoneware bowl", value: 38 },
-                        { label: "Wool throw", value: 22 },
+                        { label: "Oak side table", value: rest[7] },
+                        { label: "Linen cushion", value: rest[8] },
+                        { label: "Brass reading lamp", value: rest[9] },
+                        { label: "Stoneware bowl", value: rest[10] },
+                        { label: "Wool throw", value: rest[11] },
                       ]}
                     />
                   </Panel>,
