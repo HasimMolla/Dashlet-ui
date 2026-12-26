@@ -33,7 +33,7 @@ const answers: [question: string, answer: React.ReactNode][] = [
 ];
 
 export const Questions = () => (
-  <div className="grid gap-x-16 gap-y-8 px-4 py-20 sm:px-10 sm:py-28 lg:grid-cols-[1fr_1.6fr]">
+  <div className="grid gap-x-16 gap-y-8 px-4 py-16 sm:px-10 sm:py-20 lg:grid-cols-[1fr_1.6fr]">
     <div>
       <h2 className="font-display text-[2.1rem] leading-[1.06] font-medium tracking-[-0.035em] sm:text-5xl">
         Questions
@@ -50,7 +50,7 @@ export const Questions = () => (
       </p>
     </div>
     <Accordion
-      className="bg-tray [&>details]:bg-card [&>details]:shadow-raised rounded-xl border-0 p-1.5 [&>details]:mb-1.5 [&>details]:rounded-lg [&>details]:border-0 [&>details:last-child]:mb-0"
+      className="bg-tray [&>details]:bg-card [&>details]:shadow-raised rounded-xl border-0 p-1.5 [&_details::details-content]:duration-100 [&>details]:mb-1.5 [&>details]:rounded-lg [&>details]:border-0 [&>details:last-child]:mb-0"
       items={answers.map(([title, content], i) => ({
         title,
         open: i === 0,
