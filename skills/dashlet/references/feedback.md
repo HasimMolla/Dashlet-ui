@@ -41,7 +41,7 @@ Also takes every prop of <div>.
 **`EmptyState`** What to show when there is nothing to show: why, and what to do next.
 
 - `title: React.ReactNode`. The heading.
-- `mood?: Mood` = `"sleep"`. Dash's mood: "sleep" for nothing yet, "lost" for no match, "alert" for a failure.
+- `mood?: "sleep" | "lost" | "alert"` = `"sleep"`. Why it is empty: "sleep" for nothing yet, "lost" for no match, "alert" for a failure.
 - `action?: React.ReactNode`. The way out: usually one button.
 
 Also takes every prop of <div>.

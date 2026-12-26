@@ -852,7 +852,7 @@
   "title": "Empty state",
   "group": "Feedback",
   "about": "What to show when there is nothing to show: why, and what to do next.",
-  "props": "## empty-state\n\n**`EmptyState`** What to show when there is nothing to show: why, and what to do next.\n\n- `title: React.ReactNode`. The heading.\n- `mood?: Mood` = `\"sleep\"`. Dash's mood: \"sleep\" for nothing yet, \"lost\" for no match, \"alert\" for a failure.\n- `action?: React.ReactNode`. The way out: usually one button.\n\nAlso takes every prop of <div>.",
+  "props": "## empty-state\n\n**`EmptyState`** What to show when there is nothing to show: why, and what to do next.\n\n- `title: React.ReactNode`. The heading.\n- `mood?: \"sleep\" | \"lost\" | \"alert\"` = `\"sleep\"`. Why it is empty: \"sleep\" for nothing yet, \"lost\" for no match, \"alert\" for a failure.\n- `action?: React.ReactNode`. The way out: usually one button.\n\nAlso takes every prop of <div>.",
   "example": "import { Button } from \"@/components/dashlet/button\";\nimport { EmptyState } from \"@/components/dashlet/empty-state\";\nimport { Panel } from \"@/components/dashlet/panel\";\n\nexport default function Demo() {\n  return (\n    <Panel className=\"w-full max-w-md\">\n      <EmptyState\n        mood=\"sleep\"\n        title=\"No orders yet\"\n        action={<Button size=\"sm\">Share your shop</Button>}\n      >\n        The first one will show up here.\n      </EmptyState>\n    </Panel>\n  );\n}"
  },
  {
