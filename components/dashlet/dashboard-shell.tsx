@@ -173,10 +173,6 @@ function Item({
   );
 }
 
-/**
- * The frame of a dashboard. It adapts to the space it is given rather than to the
- * screen, so it also works inside a split view, an embed or a preview.
- */
 /** The person who is signed in, for the foot of the sidebar. Only the picture stays when the sidebar is a rail. */
 export function Account({ name, detail, src }: { name: string; detail?: string; src?: string }) {
   return (
@@ -213,6 +209,10 @@ const Views = ({ items }: { items: NavLink[] }) => (
   </nav>
 );
 
+/**
+ * The frame of a dashboard. It adapts to the space it is given rather than to the
+ * screen, so it also works inside a split view, an embed or a preview.
+ */
 export function DashboardShell({
   brand,
   nav,
