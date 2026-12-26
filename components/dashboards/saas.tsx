@@ -26,6 +26,7 @@ import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
 import { StatCard } from "@/components/dashlet/stat-card";
 import { WaterfallChart } from "@/components/dashlet/waterfall-chart";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* What happened to recurring revenue each month, in thousands of dollars. Most figures below come from it. */
 const moves = [
@@ -115,6 +116,11 @@ const changes = [
 ];
 
 export default function Saas(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Asha Rao",
+    email: "asha@sprout.example",
+    company: "Sprout",
+  });
   const [range, setRange] = React.useState<keyof typeof ranges>("12 months");
   const [metric, setMetric] = React.useState<Metric>("mrr");
   const [filter, setFilter] = React.useState("All");
@@ -138,7 +144,7 @@ export default function Saas(props: DashboardProps) {
           Sprout
         </>
       }
-      nav={[
+      nav={pages.nav({ Support: "support", Settings: "settings" }, [
         {
           items: [
             { label: "Revenue", icon: <PikaIcon icon={GridDashboardCircleIcon} />, active: true },
@@ -155,13 +161,8 @@ export default function Saas(props: DashboardProps) {
             { label: "Settings", icon: <PikaIcon icon={Settings01Icon} /> },
           ],
         },
-      ]}
-      account={
-        <div className="flex items-center gap-2 px-1.5 text-[13px]">
-          <Avatar name="Asha Rao" size="sm" />
-          <span className="truncate">Asha Rao</span>
-        </div>
-      }
+      ])}
+      {...pages.frame}
       title="Revenue"
       description="December 2026, compared with November"
       actions={
