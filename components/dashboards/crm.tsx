@@ -21,12 +21,13 @@ import { Avatar } from "@/components/dashlet/avatar";
 import { Badge } from "@/components/dashlet/badge";
 import { Button } from "@/components/dashlet/button";
 import { Checklist } from "@/components/dashlet/checklist";
-import { Account, DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
+import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
 import { Input } from "@/components/dashlet/input";
 import { Panel } from "@/components/dashlet/panel";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Select } from "@/components/dashlet/select";
 import { Steps } from "@/components/dashlet/steps";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 const ME = "Ines Duarte";
 const owners = [ME, "Raj Patel", "Nora Quinn"];
@@ -246,6 +247,12 @@ const views: Record<string, (c: Company) => boolean> = {
 };
 
 export default function Crm(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: ME,
+    email: "ines@marlow.example",
+    company: "Marlow Packaging",
+    detail: "Sales, north and west",
+  });
   const [companies, setCompanies] = React.useState(start);
   const [view, setView] = React.useState("All companies");
   const [query, setQuery] = React.useState("");
@@ -291,7 +298,7 @@ export default function Crm(props: DashboardProps) {
           Marlow Packaging
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           items: [
             {
@@ -306,8 +313,8 @@ export default function Crm(props: DashboardProps) {
             { label: "Results", icon: <PikaIcon icon={GraphBarLineIcon} /> },
           ],
         },
-      ]}
-      account={<Account name={ME} detail="Sales, north and west" />}
+      ])}
+      {...pages.frame}
       {...props}
     >
       <section
