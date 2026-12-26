@@ -25,6 +25,7 @@ export function Sparkline({
   ...props
 }: SparklineProps) {
   const id = React.useId();
+  if (!values.length) return null;
   const w = 100;
   const h = 32;
   const lo = Math.min(...values, type === "bars" ? 0 : Infinity);
