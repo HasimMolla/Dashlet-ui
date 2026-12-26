@@ -8,40 +8,34 @@ import { site } from "@/config/site";
 import { buttonStyles } from "@/components/dashlet/button";
 import { GitHubMark } from "@/components/dashlet/github-button";
 import { Popover } from "@/components/dashlet/popover";
+import { Picked } from "@/components/site/frame";
+import { industriesMenu, NavMenu, resourcesMenu } from "@/components/site/nav-menu";
 import { Logo } from "@/components/site/logo";
 import { Search } from "@/components/site/search";
 import { Customize, flipTheme, ThemeIcon } from "@/components/site/style";
 import { cn } from "@/lib/utils";
 
-const links = [
+const New = () => (
+  <Picked className="text-primary-text ml-2.5 px-1 text-[11px] leading-4 font-medium">new</Picked>
+);
+const plain =
+  "text-muted-foreground hover:bg-accent hover:text-foreground flex items-center rounded-md font-medium transition-colors";
+
+/* The panels of the wide menu, as plain links for small screens. */
+const small = [
   { href: "/components", label: "Components" },
   { href: "/industries", label: "Industries" },
   { href: "/playground", label: "Playground" },
-  { href: "/skill", label: "AI agents" },
-  { href: "/docs", label: "Docs" },
+  ...resourcesMenu.main.items,
 ];
 
 export function Header() {
   const path = usePathname();
   // Pages with a sidebar use the whole width, and the header lines up with it.
   const wide = /^\/(components|docs|skill|mcp)/.test(path);
-  const nav = (className: string) =>
-    links.map(l => (
-      <Link
-        key={l.href}
-        href={l.href}
-        aria-current={path === l.href || path.startsWith(l.href + "/") ? "page" : undefined}
-        className={cn(
-          "text-muted-foreground hover:bg-accent hover:text-foreground aria-[current]:text-foreground rounded-md font-medium transition-colors",
-          className,
-        )}
-      >
-        {l.label}
-      </Link>
-    ));
   const icon = buttonStyles({ variant: "ghost", size: "icon", className: "max-sm:hidden" });
   return (
-    <header className="bg-background/85 sticky top-0 z-40 border-b backdrop-blur-md">
+    <header className="bg-background sticky top-0 z-40 border-b">
       <div
         className={cn(
           "mx-auto flex h-15 items-center gap-0.5 px-4 sm:px-6",
@@ -52,7 +46,14 @@ export function Header() {
           <Logo />
         </Link>
         <nav aria-label="Site" className="flex text-[13.5px] max-lg:hidden">
-          {nav("px-3 py-1.5")}
+          <Link href="/components" className={cn(plain, "px-3 py-1.5")}>
+            Components
+          </Link>
+          <NavMenu label="Industries" menu={industriesMenu} />
+          <Link href="/playground" className={cn(plain, "px-3 py-1.5")}>
+            Playground <New />
+          </Link>
+          <NavMenu label="Resources" menu={resourcesMenu} />
         </nav>
         <div className="ml-auto flex items-center gap-0.5">
           <Search />
@@ -85,7 +86,12 @@ export function Header() {
               panelClassName="w-56 p-1.5"
             >
               <nav aria-label="Site" className="flex flex-col text-[15px]">
-                {nav("px-3 py-2")}
+                {small.map(l => (
+                  <Link key={l.href} href={l.href} className={cn(plain, "px-3 py-2")}>
+                    {l.label}
+                    {l.href === "/playground" && <New />}
+                  </Link>
+                ))}
               </nav>
             </Popover>
           </div>
