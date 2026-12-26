@@ -500,7 +500,7 @@ export function Workspace() {
               setPicked(null);
           }}
           className={cn(
-            "bg-tray bg-dots relative min-h-0 min-w-0 flex-1 transition-opacity duration-150 motion-reduce:transition-none",
+            "bg-tray pixels relative min-h-0 min-w-0 flex-1 transition-opacity duration-150 [--fade-at:70dvh] [--fade:var(--tray)] motion-reduce:transition-none",
             preview ? "overflow-hidden" : "overflow-x-hidden overflow-y-auto",
             !ready && "opacity-0",
           )}

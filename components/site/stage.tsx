@@ -84,7 +84,7 @@ export function Stage({
       <div className="bg-background shadow-raised overflow-hidden rounded-xl">
         <div
           hidden={view !== "preview"}
-          className="bg-dots flex min-h-[24rem] items-center justify-center-safe overflow-x-auto px-3 py-8 sm:min-h-[28rem] sm:px-8 sm:py-12"
+          className="pixels flex min-h-[24rem] items-center justify-center-safe overflow-x-auto px-3 py-8 [--fade-at:20rem] sm:min-h-[28rem] sm:px-8 sm:py-12"
         >
           <div
             className={cn(

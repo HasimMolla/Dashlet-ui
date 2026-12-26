@@ -237,7 +237,7 @@ export function Draw({
       onPointerMove={e => top && draw(e, top)}
       onPointerUp={() => setTop(null)}
       onPointerCancel={() => setTop(null)}
-      className="bg-card border-input bg-dots flex h-24 cursor-crosshair touch-none items-end gap-px overflow-hidden rounded-sm border"
+      className="bg-card border-input bg-squares flex h-24 cursor-crosshair touch-none items-end gap-px overflow-hidden rounded-sm border"
     >
       {values.map((v, i) => (
         <span
