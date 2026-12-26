@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { catalog, dashboards } from "@/config/catalog";
+import { components, dashboards } from "@/config/catalog";
 import { site } from "@/config/site";
 import { buttonStyles } from "@/components/dashlet/button";
 import { GitHubMark } from "@/components/dashlet/github-button";
@@ -23,37 +23,41 @@ const letters: [letter: string, height: number, color: number][] = [
   ["i", 70, 0],
 ];
 
+const to = (s: string) => ({
+  label: dashboards.find(d => d.slug === s)?.title ?? s,
+  href: `/industries/${s}`,
+});
+const slug = (group: string) => `/components#${group.toLowerCase().replaceAll(" ", "-")}`;
 const columns = [
   {
     label: "Components",
-    links: catalog.map(g => ({
-      label: g.group,
-      href: `/components#${g.group.toLowerCase().replaceAll(" ", "-")}`,
-    })),
+    links: [
+      ...["Cards", "Charts", "Tables", "AI agents", "Generated answers", "Pages"].map(g => ({
+        label: g,
+        href: slug(g),
+      })),
+      { label: `All ${components.length} components`, href: "/components" },
+    ],
+  },
+  {
+    label: "Business systems",
+    links: ["admin", "crm", "erp", "assistant", "settings", "support", "projects"].map(to),
   },
   {
     label: "Industries",
     links: [
-      ...["saas", "admin", "crm", "erp", "healthcare", "retail"].map(slug => ({
-        label: dashboards.find(d => d.slug === slug)!.title,
-        href: `/industries/${slug}`,
-      })),
+      ...["saas", "healthcare", "retail", "logistics", "banking", "manufacturing"].map(to),
       { label: `All ${dashboards.length} screens`, href: "/industries" },
     ],
   },
   {
-    label: "Build",
+    label: "Get started",
     links: [
+      { label: "Installation", href: "/docs" },
       { label: "Playground", href: "/playground" },
+      { label: "Theming", href: "/docs/theming" },
+      { label: "MCP server", href: "/docs/mcp" },
       { label: "Agent skill", href: "/skill" },
-      { label: "MCP server", href: "/mcp" },
-    ],
-  },
-  {
-    label: "Help",
-    links: [
-      { label: "Get started", href: "/docs" },
-      { label: "Colours and cards", href: "/docs/theming" },
       { label: "Contributing", href: `${site.repo}/blob/main/contributing.md` },
       { label: "Licence", href: `${site.repo}/blob/main/license.md` },
     ],
