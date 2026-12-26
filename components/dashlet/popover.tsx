@@ -52,6 +52,8 @@ export function Popover({
         }
         className={cn(
           "bg-popover text-popover-foreground shadow-float max-h-[80vh] min-w-44 overflow-auto rounded-lg p-1.5 text-[13px] transition-[opacity,translate] duration-150 supports-[position-area:bottom]:inset-auto supports-[position-area:bottom]:my-1.5 [&:popover-open]:opacity-100 starting:[&:popover-open]:-translate-y-1 starting:[&:popover-open]:opacity-0",
+          // A solid navigation turns its text white. The panel is a plain card again.
+          "in-data-[nav=solid]:[--border:color-mix(in_oklab,CanvasText_12%,transparent)] in-data-[nav=solid]:[--foreground:CanvasText] in-data-[nav=solid]:[--muted-foreground:color-mix(in_oklab,CanvasText_64%,transparent)]",
           panelClassName,
         )}
       >
