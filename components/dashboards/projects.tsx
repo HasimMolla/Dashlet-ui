@@ -14,7 +14,7 @@ import { PEOPLE, WEEKDAYS } from "@/lib/demo";
 import { percent, sum } from "@/lib/dashlet";
 import { ActivityFeed } from "@/components/dashlet/activity-feed";
 import { Agenda } from "@/components/dashlet/agenda";
-import { Avatar, AvatarGroup } from "@/components/dashlet/avatar";
+import { AvatarGroup } from "@/components/dashlet/avatar";
 import { Badge } from "@/components/dashlet/badge";
 import { Board, type BoardCard } from "@/components/dashlet/board";
 import { Button } from "@/components/dashlet/button";
@@ -26,6 +26,7 @@ import { Panel } from "@/components/dashlet/panel";
 import { SegmentBar } from "@/components/dashlet/segment-bar";
 import { Tabs } from "@/components/dashlet/tabs";
 import { TimelineChart } from "@/components/dashlet/timeline-chart";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 const columns = [
   { id: "next", label: "Next", color: "var(--muted-foreground)" },
@@ -66,6 +67,11 @@ const load = people.map((_, p) =>
 );
 
 export default function Projects() {
+  const pages = useWorkspacePages({
+    name: "Lucia Vega",
+    email: "lucia@hopscotch.example",
+    company: "Hopscotch",
+  });
   const [cards, setCards] = React.useState(start);
   const [todo, setTodo] = React.useState([
     ["Send photos to the printer", true],
@@ -84,7 +90,7 @@ export default function Projects() {
           Hopscotch
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           items: [
             { label: "Winter launch", icon: <PikaIcon icon={FolderIcon} />, active: true },
@@ -100,13 +106,8 @@ export default function Projects() {
             { label: "Hours", icon: <PikaIcon icon={AlarmIcon} /> },
           ],
         },
-      ]}
-      account={
-        <div className="flex items-center gap-2 px-1.5 text-[13px]">
-          <Avatar name="Lucia Vega" size="sm" />
-          Lucia Vega
-        </div>
-      }
+      ])}
+      {...pages.frame}
       title="Winter launch"
       description="Goes live on 28 December, 3 days left"
       actions={
