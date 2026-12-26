@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
+  // The browser needs the address too, or install commands differ from the built page.
+  env: { SITE_URL: process.env.SITE_URL },
   // Links and install commands from Nirmaan UI keep working.
   redirects: async () => [
     { source: "/r/nirmaan-card.json", destination: "/r/panel.json", permanent: true },
