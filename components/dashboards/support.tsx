@@ -29,6 +29,7 @@ import { Segmented } from "@/components/dashlet/segmented";
 import { Steps } from "@/components/dashlet/steps";
 import { Switch } from "@/components/dashlet/switch";
 import { Thread, type Message } from "@/components/dashlet/thread";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 const ME = "Maya Osei";
 const icons = [EnvelopeIcon, UserIcon, File02Icon, GraphBarLineIcon];
@@ -190,6 +191,7 @@ function Reply({ to, onSend }: { to: Ticket; onSend: (text: string, note: boolea
 }
 
 export default function Support(props: DashboardProps) {
+  const pages = useWorkspacePages({ name: ME, email: "maya@hearth.example", company: "Hearth" });
   const [tickets, setTickets] = React.useState(start);
   const [filter, setFilter] = React.useState<keyof typeof filters>("waiting");
   const [query, setQuery] = React.useState("");
@@ -232,7 +234,7 @@ export default function Support(props: DashboardProps) {
           <span>Hearth</span>
         </>
       }
-      nav={[
+      nav={pages.nav({}, [
         {
           items: ["Inbox", "Customers", "Help pages", "Reports"].map((label, i) => ({
             label,
@@ -241,8 +243,8 @@ export default function Support(props: DashboardProps) {
             badge: i ? 0 : count("waiting"),
           })),
         },
-      ]}
-      account={<Avatar name={ME} size="sm" status="good" />}
+      ])}
+      {...pages.frame}
       {...props}
     >
       <header className={cn("grid border-b", columns, pane !== "list" && "@max-3xl:hidden")}>
