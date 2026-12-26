@@ -1,0 +1,205 @@
+/* The isometric drawings. Greys come from the theme, lines from the text colour around them. */
+.art {
+  --line: color-mix(in oklab, currentColor 82%, var(--card));
+  stroke: var(--line);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.art :is(path, circle, rect, ellipse) {
+  stroke-width: 1.1px;
+  vector-effect: non-scaling-stroke;
+}
+/* Three kinds of surface and the accent: the lit side and the one in the shade. */
+.art-paper {
+  --lit: light-dark(var(--card), color-mix(in oklab, var(--card), var(--foreground) 27%));
+  --shade: light-dark(
+    color-mix(in oklab, var(--card), var(--foreground) 21%),
+    color-mix(in oklab, var(--card), var(--foreground) 7%)
+  );
+}
+.art-mid {
+  --lit: light-dark(
+    color-mix(in oklab, var(--card), var(--foreground) 16%),
+    color-mix(in oklab, var(--card), var(--foreground) 42%)
+  );
+  --shade: light-dark(
+    color-mix(in oklab, var(--card), var(--foreground) 38%),
+    color-mix(in oklab, var(--card), var(--foreground) 20%)
+  );
+}
+.art-ink {
+  --lit: light-dark(
+    color-mix(in oklab, var(--card), var(--foreground) 66%),
+    color-mix(in oklab, var(--card), var(--foreground) 5%)
+  );
+  --shade: light-dark(
+    color-mix(in oklab, var(--card), var(--foreground) 84%),
+    color-mix(in oklab, var(--card), black 24%)
+  );
+}
+.art-accent {
+  --lit: color-mix(in oklab, var(--primary), white 22%);
+  --shade: color-mix(in oklab, var(--primary), black 24%);
+}
+.art .art-ghost path {
+  fill: none;
+  stroke: color-mix(in oklab, var(--line) 62%, transparent);
+  stroke-dasharray: 2.5 2.5;
+}
+.art-0 {
+  fill: var(--lit);
+}
+.art-1 {
+  fill: color-mix(in oklab, var(--lit), var(--shade) 12%);
+}
+.art-2 {
+  fill: color-mix(in oklab, var(--lit), var(--shade) 25%);
+}
+.art-3 {
+  fill: color-mix(in oklab, var(--lit), var(--shade) 37%);
+}
+.art-4 {
+  fill: color-mix(in oklab, var(--lit), var(--shade) 50%);
+}
+.art-5 {
+  fill: color-mix(in oklab, var(--lit), var(--shade) 62%);
+}
+.art-6 {
+  fill: color-mix(in oklab, var(--lit), var(--shade) 75%);
+}
+.art-7 {
+  fill: color-mix(in oklab, var(--lit), var(--shade) 87%);
+}
+.art-8 {
+  fill: var(--shade);
+}
+.art .art-band {
+  stroke: none;
+}
+.art-line {
+  fill: none;
+}
+/* Writing and signs on a surface. These grow with the drawing. */
+.art .art-mark {
+  fill: none;
+  stroke-width: 2px;
+  vector-effect: none;
+}
+.art .art-soft {
+  opacity: 0.45;
+}
+.art .art-dot {
+  fill: var(--line);
+  stroke: none;
+}
+.art .art-lamp {
+  fill: var(--primary);
+  stroke: none;
+}
+.art .art-pen {
+  stroke: var(--primary);
+}
+.art .art-white {
+  fill: light-dark(var(--card), var(--foreground));
+  stroke: none;
+}
+.art .art-light {
+  stroke: light-dark(var(--card), var(--foreground));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .art:is(.art-play, .group:hover *, .group:focus-visible *, .group:has(:focus-visible) *) .art-go {
+    animation: var(--go) var(--time, 4s) var(--delay, 0s) var(--ease, ease-in-out) infinite;
+  }
+}
+.art-move {
+  --go: art-move;
+}
+.art-grow {
+  --go: art-grow;
+}
+.art-fade {
+  --go: art-fade;
+}
+.art-swing {
+  --go: art-swing;
+}
+.art-turn {
+  --go: art-turn;
+  --ease: linear;
+}
+.art-slide {
+  --go: art-slide;
+  --ease: linear;
+}
+.art-pass {
+  --go: art-pass;
+}
+@keyframes art-move {
+  0%,
+  8%,
+  92%,
+  100% {
+    transform: none;
+  }
+  42%,
+  58% {
+    transform: translate(var(--x, 0), var(--y, 0));
+  }
+}
+@keyframes art-grow {
+  0%,
+  8%,
+  92%,
+  100% {
+    transform: none;
+  }
+  42%,
+  58% {
+    transform: scaleY(var(--from));
+  }
+}
+@keyframes art-fade {
+  0%,
+  8%,
+  92%,
+  100% {
+    opacity: 1;
+  }
+  42%,
+  58% {
+    opacity: var(--from, 0);
+  }
+}
+@keyframes art-swing {
+  0%,
+  8%,
+  92%,
+  100% {
+    transform: none;
+  }
+  42%,
+  58% {
+    transform: rotate(var(--angle));
+  }
+}
+@keyframes art-turn {
+  to {
+    transform: rotate(var(--angle, 360deg));
+  }
+}
+@keyframes art-slide {
+  to {
+    transform: translate(var(--x, 0), var(--y, 0));
+  }
+}
+@keyframes art-pass {
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x, 0), var(--y, 0));
+    opacity: 0;
+  }
+}
