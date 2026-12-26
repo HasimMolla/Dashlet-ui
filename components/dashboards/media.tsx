@@ -14,7 +14,6 @@ import { cn } from "@/lib/utils";
 import { HOURS, WEEKDAYS } from "@/lib/demo";
 import { compact, number, percent, sum } from "@/lib/dashlet";
 import { AreaChart } from "@/components/dashlet/area-chart";
-import { Avatar } from "@/components/dashlet/avatar";
 import { BarList } from "@/components/dashlet/bar-list";
 import { Button } from "@/components/dashlet/button";
 import { DashboardShell, type DashboardProps } from "@/components/dashlet/dashboard-shell";
@@ -26,6 +25,7 @@ import { Progress } from "@/components/dashlet/progress";
 import { RadioCards } from "@/components/dashlet/radio-cards";
 import { Segmented } from "@/components/dashlet/segmented";
 import { Sparkline } from "@/components/dashlet/sparkline";
+import { useWorkspacePages } from "@/components/dashlet/workspace-pages";
 
 /* Where readers come from. Each story below has one share per source, in this order. */
 const sources = ["Our front page", "Search", "Newsletter", "Social", "Other sites"];
@@ -75,6 +75,11 @@ const headlines = [
 ] as const;
 
 export default function Media(props: DashboardProps) {
+  const pages = useWorkspacePages({
+    name: "Eli Stone",
+    email: "eli@northline.example",
+    company: "Northline",
+  });
   const [desk, setDesk] = React.useState("All");
   const [id, setId] = React.useState(1);
   const [choice, setChoice] = React.useState<(typeof headlines)[number]["value"]>("a");
@@ -107,7 +112,7 @@ export default function Media(props: DashboardProps) {
           <span>Northline</span>
         </>
       }
-      nav={[
+      nav={pages.nav({ Settings: "settings" }, [
         {
           items: (
             [
@@ -124,8 +129,8 @@ export default function Media(props: DashboardProps) {
             badge: label === "Stories" && live === "old" ? 1 : 0,
           })),
         },
-      ]}
-      account={<Avatar name="Eli Stone" size="sm" />}
+      ])}
+      {...pages.frame}
       title="Audience"
       description="Friday 25 December, 14:12"
       actions={<Segmented label="Desk" options={desks} value={desk} onChange={setDesk} size="md" />}
